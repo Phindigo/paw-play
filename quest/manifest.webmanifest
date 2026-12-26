@@ -1,0 +1,16 @@
+{
+ "name": "Paw Town",
+ "short_name": "Paw Town",
+ "start_url": "./",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#4aa8e0",
+ "theme_color": "#4aa8e0",
+ "icons": [
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
