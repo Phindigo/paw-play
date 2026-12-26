@@ -66,24 +66,25 @@ function wake() {                              // iOS only lets sound start from
 function setup() {
   const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 6;
   out = ac.createGain(); out.gain.value = .55; out.connect(comp); comp.connect(ac.destination);
+  band = ac.createGain(); band.gain.value = silent ? 0 : LOUD; band.connect(ac.destination);
   noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
   const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
 }
 function flush() { const now = performance.now(); late.filter(l => now - l.at < 900).forEach(l => l.f(ac.currentTime + .01)); late = []; }
-function snd(f) {
-  if (ac && ac.state === 'running') { try { f(ac.currentTime + .005); } catch (e) {} }
+function snd(f, d, to) {
+  if (ac && ac.state === 'running') { try { duck(d, to); f(ac.currentTime + .005); } catch (e) {} }
   else if (late.length < 6) late.push({ f, at: performance.now() });
 }
-function env(t, a, d, v) { const e = ac.createGain(); e.gain.setValueAtTime(.0001, t); e.gain.exponentialRampToValueAtTime(v, t + a); e.gain.exponentialRampToValueAtTime(.0001, t + a + d); e.connect(out); return e; }
-function tone(t, f, d, v, type = 'triangle', f2) {
+function env(t, a, d, v, to = out) { const e = ac.createGain(); e.gain.setValueAtTime(.0001, t); e.gain.exponentialRampToValueAtTime(v, t + a); e.gain.exponentialRampToValueAtTime(.0001, t + a + d); e.connect(to); return e; }
+function tone(t, f, d, v, type = 'triangle', f2, to) {
   const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t);
   if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
-  o.connect(env(t, .008, d, v)); o.start(t); o.stop(t + d + .1);
+  o.connect(env(t, .008, d, v, to)); o.start(t); o.stop(t + d + .1);
 }
-function hiss(t, d, v, type, f, f2, q = 1, a = .01) {
+function hiss(t, d, v, type, f, f2, q = 1, a = .01, to) {
   const s = ac.createBufferSource(), b = ac.createBiquadFilter(); s.buffer = noiseBuf; s.loop = true;
   b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + d);
-  s.connect(b); b.connect(env(t, a, d, v)); s.start(t, rnd(1.5)); s.stop(t + a + d + .1);
+  s.connect(b); b.connect(env(t, a, d, v, to)); s.start(t, rnd(1.5)); s.stop(t + a + d + .1);
 }
 const scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
 const sKick = () => snd(t => { tone(t, 190, .2, .9, 'sine', 55); hiss(t, .05, .4, 'lowpass', 1800); hiss(t + .03, .45, .12, 'bandpass', 500, 1600, 1.5, .1); });
@@ -100,7 +101,7 @@ const sBuy = () => snd(t => { [0, 2, 3, 5, 7].forEach((k, i) => tone(t + i * .08
 const sNo = () => snd(t => { tone(t, 330, .12, .22, 'triangle', 294); tone(t + .13, 262, .18, .22, 'triangle', 247); });
 const sLate = () => snd(t => { hiss(t, .35, .25, 'bandpass', 1600, 400, 1.5, .02); tone(t + .15, 392, .2, .28, 'triangle', 330); tone(t + .38, 311, .42, .28, 'triangle', 233); });
 const sPick = () => snd(t => [0, 3, 5].forEach((k, i) => tone(t + i * .07, scale[k], .25, .28)));
-const sPrize = () => snd(t => [[0, 0], [.14, 0], [.28, 0], [.42, 3], [.7, 2], [.84, 3], [.98, 5]].forEach(([d, k], i) => { for (const m of [1, 1.26, .5]) tone(t + d, scale[k] * m, i === 6 ? 1.1 : .24, m === 1 ? .3 : .13); }));
+const sPrize = () => snd(t => [[0, 0], [.14, 0], [.28, 0], [.42, 3], [.7, 2], [.84, 3], [.98, 5]].forEach(([d, k], i) => { for (const m of [1, 1.26, .5]) tone(t + d, scale[k] * m, i === 6 ? 1.1 : .24, m === 1 ? .3 : .13); }), 2.6, .15);
 const tunes = [[0, 2, 3, 5], [3, 4, 3, 5], [0, 3, 5, 7], [5, 3, 4, 5]];
 const sTune = big => snd(t => {
   const n = big ? [0, 2, 3, 5, 3, 5, 7] : pick(tunes);
@@ -122,6 +123,39 @@ const sCheer = big => snd(t => {
   for (let i = 0; i < (big ? 9 : 6); i++) yay(t + rnd(.16), rnd(250, 480), d * rnd(.6, .9), .3);
   for (let i = 0; i < (big ? 26 : 14); i++) hiss(t + .25 + rnd(d), .035, .16, 'bandpass', rnd(1100, 2100), 0, 2, .003);
 });
+
+/* ---------- background music: written for this game, played by the same instruments ----------
+   ch: a chord for each bar (steps of the scale); mel: a bar each, one sign per half beat: 1 to 7 are the scale, 8 9 a b c go on above it, . is a rest and - lets the last note ring
+   Every game has its own tune, key and speed. After it has been heard twice the tune rests for a round and only the band plays on. */
+const SONGS = {
+  hello: { ch: '14151451', mel: '1.3.5..3 6..54... 3.5.8..5 7.5.2... 1.3.5..8 8.6.4.56 5.7.9.75 8.5.1...' },
+  march: { ch: '15634125', mel: '5.5.1.23 2...5.42 3.3.6.78 7...5.3. 6.6.4.56 5.3.1.3. 4.4.6.42 5..75...' },
+  dash: { ch: '66456645', mel: '6.68.a.8 6...3.5. 4.46.8.6 5...2.34 6.68.a.b a...8.6. 8.64.6.8 7.9.5.7.' },
+  fair: { ch: '15511451', mel: '3.5.8. 7.5.2. 2.4.7. 5.3.1. 3.5.8. b.8.6. 9.7.5. 8..5..' },
+  pond: { ch: '16251641', mel: '5---3--- 1--23--- 4---6-5- 2------- 5---8--- 6--53--- 4-5-6-8- 5---1---' },
+};
+for (const k in SONGS) SONGS[k].mel = SONGS[k].mel.split(' ');
+const PLAYS = {                                // what each game plays: tune, key (in half steps from C), beats a minute
+  pick: ['hello', 0, 116], soccer: ['march', -3, 122], hoops: ['dash', -1, 112], tennis: ['hello', 5, 124], baseball: ['fair', -4, 132], racing: ['dash', 1, 142], hurdles: ['march', 2, 138], bowling: ['fair', 3, 148], fishing: ['pond', -2, 88], balloons: ['hello', -5, 108],
+};
+const MUSIC = 'paw-play-music', LOUD = .2; let band = null, silent = false, tune = '', beat = 0, nextBeat = 0;
+try { silent = localStorage.getItem(MUSIC) === 'off'; } catch (e) {}
+const step7 = (key, d) => 261.63 * 2 ** ((key + 12 * Math.floor((d - 1) / 7) + [0, 2, 4, 5, 7, 9, 11][((d - 1) % 7 + 7) % 7]) / 12);
+function duck(d = .35, to = .45) { if (band && !silent) { const t = ac.currentTime; band.gain.cancelScheduledValues(t); band.gain.setTargetAtTime(LOUD * to, t, .03); band.gain.setTargetAtTime(LOUD, t + d, .25); } }   // the game's own sounds come first
+function setMusic(on) { silent = !on; try { localStorage.setItem(MUSIC, on ? 'on' : 'off'); } catch (e) {} if (band) { band.gain.cancelScheduledValues(ac.currentTime); band.gain.setTargetAtTime(on ? LOUD : 0, ac.currentTime, .04); } nextBeat = 0; cv.dataset.music = on ? 'on' : 'off'; }
+function pluck(t, f, d, v) { const e = env(t, .006, d, v, band); for (const [m, q] of [[1, 1], [2, .28], [4, .12]]) { const o = ac.createOscillator(), a = ac.createGain(); o.type = 'sine'; o.frequency.value = f * m; a.gain.value = q; o.connect(a); a.connect(e); o.start(t); o.stop(t + d + .1); } }
+function playMusic() {                         // called every frame: writes the next moment of music ahead of time
+  if (silent || !ac || ac.state !== 'running' || document.hidden) { nextBeat = 0; return; }
+  const now = ac.currentTime, name1 = sport ? name() : 'pick'; if (tune !== name1) { tune = name1; beat = 0; } if (!nextBeat || nextBeat < now - .5) nextBeat = now + .12;
+  while (nextBeat < now + .3) {
+    const [id, key, bpm] = PLAYS[tune] || PLAYS.pick, S = SONGS[id], n = S.mel[0].length, half = 30 / bpm, all = Math.floor(beat / n), bar = all % 8, turn = Math.floor(all / 8) % 3, i = beat % n, root = +S.ch[bar], soft = id === 'pond', t = nextBeat + (i % 2 && !soft && n === 8 ? half * .14 : 0);
+    if (i === 0 || (n === 8 && i === 4)) tone(t, step7(key, i ? root - 3 : root) / 4, half * 2.2, .3, 'triangle', 0, band);   // bass: the chord, then the note below it
+    if (soft ? i % 2 : n === 6 ? i === 2 || i === 4 : i % 4 === 2) for (const k of soft ? [[0, 2, 4, 2][(i - 1) / 2]] : [0, 2, 4]) tone(t, step7(key, root + k) / (root > 4 ? 2 : 1), half * 1.1, soft ? .08 : .05, 'triangle', 0, band);
+    if (!soft) { if (i % (n === 6 ? 2 : 4) === 0 && !(n === 6 && i)) tone(t, 120, .1, .2, 'sine', 50, band); if (n === 6 ? i === 2 || i === 4 : i % 2) hiss(t, .035, .035, 'highpass', 6000, 0, 1, .004, band); }   // a soft drum and a shaker
+    const c = S.mel[bar][i]; if (c !== '.' && c !== '-' && turn < 2) { let long = 1; while (S.mel[bar][i + long] === '-') long++; pluck(t, step7(key, parseInt(c, 13)) * (turn ? 2 : 1), Math.max(.32, half * long * 1.5), turn ? .13 : .19); }
+    beat++; nextBeat += half;
+  }
+}
 
 /* ---------- layout: worked out again whenever the screen turns ---------- */
 let W = 0, H = 0, L = {}, back, fans = [], px = 1;
@@ -1341,12 +1375,17 @@ function ticket(x, y, w, a = 0) {              // a pretend ticket, w wide
 }
 const unit = () => Math.max(27, Math.min(W, H) * .062);
 /* Two buttons stay on screen in every game: Home, and Shop with the ticket count on it. The first screen has Shop only. */
-function buttons() { const q = unit(), h = q * 2.1, y = q * .45, home = { x: q * .45, y, w: q * 2.15, h }, w = q * 4.5; return { home, shop: { x: sport ? home.x + home.w + q * .35 : W - w - q * .45, y, w, h } }; }
+function buttons() { const q = unit(), h = q * 2.1, y = q * .45, home = { x: q * .45, y, w: q * 2.15, h }, w = q * 4.5, shop = { x: sport ? home.x + home.w + q * .35 : W - w - q * .45, y, w, h }, a = q * 1.5; return { home, shop, song: sport ? W < q * 13 ? { x: home.x + (home.w - a) / 2, y: y + h + q * .35, w: a, h: a } : { x: shop.x + w + q * .3, y: y + (h - a) / 2, w: a, h: a } : { x: shop.x - a - q * .3, y: y - q * .02, w: a, h: a } }; }
 const inside = (b, x, y, m = 5) => x >= b.x - m && x <= b.x + b.w + m && y >= b.y - m && y <= b.y + b.h + m;
 function pill() { const b = buttons().shop; return { x: b.x + b.w * .72, y: b.y + b.h * .5 }; }   // where tickets fly to
 function plate(b, c, edge) { const q = b.h * .24; box(b.x, b.y + b.h * .07, b.w, b.h, q, 'rgba(20,30,70,.28)'); box(b.x, b.y, b.w, b.h, q, edge || '#fff'); box(b.x + b.h * .05, b.y + b.h * .05, b.w - b.h * .1, b.h - b.h * .1, q * .8, c); }
 function homeIcon(x, y, r) { poly([[x - r * 1.1, y], [x, y - r], [x + r * 1.1, y]], '#ff4f5e'); g.fillStyle = '#ffd23f'; g.fillRect(x - r * .75, y - r * .06, r * 1.5, r * .95); g.fillStyle = '#7b3fe4'; g.fillRect(x - r * .22, y + r * .3, r * .44, r * .59); }
 function shopIcon(x, y, r) { g.fillStyle = '#ffd23f'; g.fillRect(x - r * .85, y - r * .3, r * 1.7, r * 1.2); g.fillStyle = '#7b3fe4'; g.fillRect(x + r * .12, y + r * .15, r * .5, r * .75); g.fillStyle = '#5fc3ff'; g.fillRect(x - r * .66, y + r * .15, r * .6, r * .42); for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#fff' : '#ff4f5e'; const a = x - r * 1.05 + i * r * .525; g.fillRect(a, y - r * .95, r * .53, r * .7); g.beginPath(); g.arc(a + r * .263, y - r * .26, r * .263, 0, Math.PI); g.fill(); } }
+function songButton(b) {                      // music on or off
+  plate(b, silent ? '#e3e0ec' : '#eaffef'); const r = b.h * .2, x = b.x + b.w * .5, y = b.y + b.h * .52, c = silent ? '#8d86a3' : '#1f9d49';
+  oval(x - r * .85, y + r * .95, r * .62, r * .48, c, -.35); oval(x + r * .95, y + r * .55, r * .62, r * .48, c, -.35); g.strokeStyle = c; g.lineWidth = r * .32; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(x - r * .37, y + r * .8); g.lineTo(x - r * .37, y - r * 1.05); g.lineTo(x + r * 1.43, y - r * 1.45); g.lineTo(x + r * 1.43, y + r * .4); g.stroke(); g.lineWidth = r * .62; g.beginPath(); g.moveTo(x - r * .3, y - r * .85); g.lineTo(x + r * 1.36, y - r * 1.23); g.stroke();
+  if (silent) { for (const [k, w] of [['#e3e0ec', .85], ['#e23b4e', .42]]) { g.strokeStyle = k; g.lineWidth = r * w; g.beginPath(); g.moveTo(x - r * 1.5, y - r * 1.5); g.lineTo(x + r * 1.6, y + r * 1.5); g.stroke(); } }
+}
 function homeButton(b) { plate(b, '#e9f6ff'); homeIcon(b.x + b.w / 2, b.y + b.h * .39, b.h * .24); text('Home', b.x + b.w / 2, b.y + b.h * .81, Math.max(13, b.h * .23)); }
 function box(x, y, w, h, q, c) { g.fillStyle = c; g.beginPath(); g.moveTo(x + q, y); g.arcTo(x + w, y, x + w, y + h, q); g.arcTo(x + w, y + h, x, y + h, q); g.arcTo(x, y + h, x, y, q); g.arcTo(x, y, x + w, y, q); g.fill(); }
 function text(s, x, y, size, c = '#4a2a9c', al = 'center') { g.fillStyle = c; g.textAlign = al; g.textBaseline = 'middle'; g.font = `800 ${size}px ${FONT}`; g.fillText(s, x, y); }
@@ -1354,6 +1393,7 @@ function count(p, n) { box(p.x - p.w / 2, p.y - p.h / 2 + p.h * .07, p.w, p.h, p
 const canBuy = () => ALL.some(o => !owns(o) && o.cost <= tickets());
 function nav() {
   const { home, shop: b } = buttons(); if (sport) homeButton(home);
+  songButton(buttons().song);
   const hop = mode !== 'prize' && canBuy() ? Math.abs(Math.sin(T * 3.2)) * Math.max(0, Math.sin(T * .8)) : 0, flying = mode === 'prize' && sport ? paid - clamp(Math.floor((tm - PRIZE + .6) / Math.min(.05, .55 / paid)), 0, paid) : 0, n = tickets() - flying;
   b.y += hop * b.h * .1; plate(b, '#fff3d6', hop ? '#ffb800' : 0); shopIcon(b.x + b.h * .52, b.y + b.h * .4, b.h * .23); text('Shop', b.x + b.h * .52, b.y + b.h * .81, Math.max(13, b.h * .23));
   const x = b.x + b.h * 1.02, w = b.w - b.h * 1.12; ticket(x + w * .5, b.y + b.h * .32, b.h * .5); text(n, x + w * .5, b.y + b.h * .73, b.h * (n > 999 ? .3 : .38));   // tickets so far
@@ -1408,7 +1448,7 @@ const M0 = M, REST = spinM(M, .5, .35);
 function star(x, y, r, c, rot = 0) { const p = []; for (let i = 0; i < 10; i++) { const a = rot - Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .5 : r; p.push([x + Math.cos(a) * q, y + Math.sin(a) * q]); } poly(p, c); }
 function burst(x, y, n, v, s) { for (let i = 0; i < n && bits.length < 200; i++) { const a = rnd(TAU), q = rnd(.3, 1) * v; bits.push({ x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q - v * .5, s: rnd(.6, 1.3) * s, c: pick(bright), r: rnd(TAU), w: rnd(-8, 8), life: rnd(.9, 1.7), star: Math.random() < .4 }); } }
 const name = () => Object.keys(SPORTS).find(k => SPORTS[k] === sport);
-function note() { cv.dataset.state = [name() || 'pick', mode, level + 1, made, good ? 'good' : 'miss'].join(' '); }
+function note() { cv.dataset.music = silent ? 'off' : 'on'; cv.dataset.state = [name() || 'pick', mode, level + 1, made, good ? 'good' : 'miss'].join(' '); }
 
 const foe = x => ({ x, a: 0, joy: 0, dizzy: false, sw: 0 });
 function begin() { who = 0; intro = 0; lost = 0; if (sport.own) { foes = []; mode = 'ready'; return sport.start(); } foes = sport.apart ? Array.from({ length: now().n || 1 }, (_, i) => foe(lane(i))) : []; }   // start of a level
@@ -1432,7 +1472,7 @@ function press(x, y, id = null) {                       // every touch does some
   if (!W) return;
   if (shop) return shopPress(x, y);
   if (sport === balloons && mode !== 'prize' && ba.last && T - ba.last.t < .7 && Math.hypot(x - ba.last.x, y - ba.last.y) < unit() * 4) return sSpark(x / W);   // popping fast near the top must not leave the game
-  const nav = buttons(); if (inside(nav.home, x, y)) return sport ? goHome() : both(); if (inside(nav.shop, x, y)) return openShop();
+  const nav = buttons(); if (inside(nav.home, x, y)) return sport ? goHome() : both(); if (inside(nav.shop, x, y)) return openShop(); if (inside(nav.song, x, y, unit() * .16)) { setMusic(silent); return sPick(); }
   if (!sport) { const c = chip(); if (c && inside(c, x, y, 7)) { sPick(); return openSheet(); } const d = doors.find(d => x >= d.x && x < d.x + d.w && y >= d.y && y < d.y + d.h) || doors[0]; play(d.s); return; }
   if (sport.own) { if (mode !== 'prize') { held = id; sport.tap(x, y, id); } else sSpark(x / W); if (rings.length < 12) rings.push({ x, y, t: 0 }); return; }
   if (mode === 'ready' || (sport === tennis && mode === 'back' && ball.z < .42)) { sport.aim(x); mode = 'fly'; tm = idle = 0; low = true; squashV = -7; swing = 1; sport.kick(); intro = Math.max(intro, 1.1); burst(spot(0, ball.X, 0).x, L.by + L.R * .8, calm ? 4 : 10, L.R * 3, L.R * .09); note(); }
@@ -1624,7 +1664,7 @@ function drawPick() {
     const c = ((T + .2) - i * .5) % 3, h = c > 0 && c < .8 ? Math.sin(c / .8 * Math.PI) * .32 : 0, m = spinM(REST, 0, Math.sin(T * 1.2 + i) * .35); oval(d.bx, d.by + d.r * .95, d.r * 1.45, d.r * .34, 'rgba(255,255,255,.45)');
     d.s.icon ? d.s.icon(d.bx, d.by, d.r, T) : shadowBall(d.s, d.bx, d.by - h * d.r, d.by + d.r * .93, d.r, h, m);
   });
-  const q = unit(), hb = buttons().home; plate(hb, '#e9f6ff'); pal(mine('pal'), hb.x + hb.w / 2, q * 1.08, q * .36, T, { joy: .5 + .5 * Math.sin(T * 1.3), hat: mine('hat').draw }); text('Home', hb.x + hb.w / 2, hb.y + hb.h * .83, Math.max(12, hb.h * .22)); drawChip(); text('Paw Play', q * 2.9, chip() ? q * 1.12 : q * 1.55, Math.min(q * 1.05, (W - q * 8.3) / 5.4), '#fff', 'left');
+  const q = unit(), hb = buttons().home; plate(hb, '#e9f6ff'); pal(mine('pal'), hb.x + hb.w / 2, q * 1.08, q * .36, T, { joy: .5 + .5 * Math.sin(T * 1.3), hat: mine('hat').draw }); text('Home', hb.x + hb.w / 2, hb.y + hb.h * .83, Math.max(12, hb.h * .22)); drawChip(); if (W > q * 12.6) text('Paw Play', q * 2.9, chip() ? q * 1.12 : q * 1.55, Math.min(q * 1.05, (W - q * 9.95) / 4.5), '#fff', 'left');
   nav();
 }
 function draw() {
@@ -1666,9 +1706,10 @@ for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e
 for (const n of ['pointerup', 'touchend', 'click']) addEventListener(n, wake, { passive: true });
 for (const n of ['touchmove', 'gesturestart', 'gesturechange', 'dblclick', 'contextmenu', 'selectstart', 'dragstart', 'wheel']) document.addEventListener(n, e => e.cancelable && e.preventDefault(), { passive: false });
 addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || e.key === 'Tab' || e.repeat) return; if (/^Arrow(Left|Right)$/.test(e.key) && sport && sport.key && !shop) { e.preventDefault(); wake(); return sport.key(e.key === 'ArrowLeft' ? -1 : 1); } if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); wake(); shop ? sport ? (shop = null) : goHome() : sport ? (press(W / 2, H * .8), sport && sport.up && !shop && mode !== 'prize' && sport.up()) : press(W * .25, H * .25); } });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { late = []; ac && ac.state === 'running' && ac.suspend().catch(() => {}); } else prev = 0; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { late = []; ac && ac.state === 'running' && ac.suspend().catch(() => {}); } else { prev = 0; ac && ac.resume().catch(() => {}); } });
+addEventListener('pagehide', () => { late = []; ac && ac.suspend().catch(() => {}); });
 let prev = 0;
-function loop(now) { requestAnimationFrame(loop); const dt = prev ? Math.min(.05, (now - prev) / 1000) : .016; prev = now; if (!W || !H) { layout(); return; } if (shop) { T += dt; party(dt); drawShop(dt); confetti(); } else { step(dt); draw(); } }
+function loop(now) { requestAnimationFrame(loop); const dt = prev ? Math.min(.05, (now - prev) / 1000) : .016; prev = now; playMusic(); if (!W || !H) { layout(); return; } if (shop) { T += dt; party(dt); drawShop(dt); confetti(); } else { step(dt); draw(); } }
 function start(d) {
   if (d && SPORTS[d.sport]) { sport = SPORTS[d.sport]; mode = 'ready'; M = REST; level = clamp(d.level | 0, 0, sport.levels.length - 1); made = clamp(d.made | 0, 0, GOALS - 1); sweepT = sport.phase; begin(); }
   recall(); if (sport && level > (save.lvl[name()] || 0)) save.lvl[name()] = level; fromAddress(); layout(); note(); second(); cv.dataset.tickets = tickets(); link(); const size = new ResizeObserver(layout); size.observe(cv); requestAnimationFrame(loop);
