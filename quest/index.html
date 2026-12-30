@@ -157,6 +157,8 @@ button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:poin
 @media(max-height:480px){.bar8{grid-template-columns:repeat(8,1fr)}.bar8 button{height:44px}.won{display:flex;align-items:center;gap:10px;width:min(620px,92vw);padding:7px}.won .shot{flex:0 0 34%}.won .shot img{height:64px}.won .mates{padding:0;flex:1}.won .mates div{width:44px}}
 @media(prefers-reduced-motion:reduce){.tick.new{animation:none}}
 @media(max-height:480px){#win .round{padding:7px 16px}#win .round i{width:52px;height:52px}#stars{height:26px;margin:0}#stars .rds i{width:26px;height:26px}}
+/* a tablet or phone on its side, with the browser's own bars taking height: a slimmer bar and caption */
+@media(max-height:620px) and (min-aspect-ratio:1/1){#pips{top:10px;padding:4px 10px}#pips img{width:40px;height:40px}#note{top:68px;font-size:16px;padding:6px 14px}}
 </style>
 </head>
 <body>
@@ -174,14 +176,14 @@ button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:poin
 <div id="talk" hidden><div id="card"><div id="tail"></div><div id="pics"></div><div id="stars"></div><p id="words"></p></div><div id="acts"><button id="noB" class="b" aria-label="Not now"></button><button id="yesB" class="b go" aria-label="Play"></button></div></div>
 <div id="win" hidden></div>
 <div id="panel" hidden></div>
-<div id="title"><button id="bothB" class="b sun" aria-label="Both games"></button><h1><span>Paw Town</span><small>Quest</small></h1><button id="startB" class="b go" aria-label="Play"></button><p id="load">Building the town…</p><button id="codeB" class="chip" hidden></button><p id="ver">Updated Dec 26, 8:48 PM</p></div>
+<div id="title"><button id="bothB" class="b sun" aria-label="Both games"></button><h1><span>Paw Town</span><small>Quest</small></h1><button id="startB" class="b go" aria-label="Play"></button><p id="load">Building the town…</p><button id="codeB" class="chip" hidden></button><p id="ver">Updated Dec 29, 11:06 PM</p></div>
 <div id="wipe" hidden></div>
 <script src="three.min.js"></script>
 <script>
 addEventListener('error', () => { const l = document.getElementById('load'); if (l && l.textContent) l.textContent = 'The game could not start here. Please close it and open it again.'; });
 if (!window.THREE) document.getElementById('load').textContent = 'The game needs the internet to start. Please open it again.';
 else {
-/* where each spoken line sits in voice.mp3: [first byte, length]; made by voice.py, later lines added by add.py */
+/* where each spoken line sits in voice.mp3: [first byte, length]; made by voice.py, later lines added by voice-add.py */
 const VOICE = {"A new place! Candy Island!": [0, 13776],
   "A new place! Dragon Mountain!": [13776, 14616],
   "A new place! Shell Beach!": [28392, 12600],
@@ -322,7 +324,154 @@ const VOICE = {"A new place! Candy Island!": [0, 13776],
   "Yummy! What a tall cake!": [2181816, 11592],
   "Look, a giant claw machine! Can you win me a surprise toy?": [2193408, 28392],
   "Yay! So many toys! Thank you!": [2221800, 13272],
-  "Ooh! Can you get me this one?": [2235072, 12264]};
+  "Ooh! Can you get me the pink teddy bear?": [2247336, 13392],
+  "Yay, that’s good! But I want the pink teddy bear!": [2260728, 18720],
+  "Ooh! Can you get me the yellow duck?": [2279448, 12096],
+  "Yay, that’s good! But I want the yellow duck!": [2291544, 17280],
+  "Ooh! Can you get me the silver robot?": [2308824, 13824],
+  "Yay, that’s good! But I want the silver robot!": [2322648, 19296],
+  "Ooh! Can you get me the purple bunny?": [2341944, 12384],
+  "Yay, that’s good! But I want the purple bunny!": [2354328, 17136],
+  "Ooh! Can you get me the soccer ball?": [2371464, 12240],
+  "Yay, that’s good! But I want the soccer ball!": [2383704, 17568],
+  "Ooh! Can you get me the green dinosaur?": [2401272, 13968],
+  "Yay, that’s good! But I want the green dinosaur!": [2415240, 19584],
+  "Ooh! Can you get me the red and white rocket?": [2434824, 15408],
+  "Yay, that’s good! But I want the red and white rocket!": [2450232, 20736],
+  "Ooh! Can you get me the smiley yellow star?": [2470968, 15840],
+  "Yay, that’s good! But I want the smiley yellow star!": [2486808, 21024],
+  "Ooh! Can you get me the round yellow chick?": [2507832, 14832],
+  "Yay, that’s good! But I want the round yellow chick!": [2522664, 20304],
+  "Ooh! Can you get me the purple spaceship?": [2542968, 13824],
+  "Yay, that’s good! But I want the purple spaceship!": [2556792, 19008],
+  "Ooh! Can you get me the red ladybug?": [2575800, 13536],
+  "Yay, that’s good! But I want the red ladybug!": [2589336, 18720],
+  "Oh no, it slipped! Try again!": [2608056, 12096],
+  "Ooh, so close! One more time!": [2620152, 13392],
+  "Now press the red button!": [2643624, 9648],
+  "Put in one pink candy!": [2653272, 9216],
+  "One pink candy!": [2662488, 7776],
+  "And one pink candy!": [2670264, 8064],
+  "One more pink candy!": [2678328, 8352],
+  "Put in two pink candies!": [2686680, 8928],
+  "Two pink candies!": [2695608, 8064],
+  "And two pink candies!": [2703672, 8064],
+  "Two more pink candies!": [2711736, 8064],
+  "Put in three pink candies!": [2719800, 9648],
+  "Three pink candies!": [2729448, 8640],
+  "And three pink candies!": [2738088, 8208],
+  "Three more pink candies!": [2746296, 8208],
+  "Put in four pink candies!": [2754504, 9648],
+  "Four pink candies!": [2764152, 8496],
+  "Four more pink candies!": [2772648, 8208],
+  "Put in five pink candies!": [2780856, 9792],
+  "Five pink candies!": [2790648, 9072],
+  "Five more pink candies!": [2799720, 8640],
+  "Put in six pink candies!": [2808360, 9648],
+  "Six pink candies!": [2818008, 8640],
+  "Put in one green gumdrop!": [2826648, 9936],
+  "One green gumdrop!": [2836584, 8352],
+  "And one green gumdrop!": [2844936, 8784],
+  "One more green gumdrop!": [2853720, 9216],
+  "Put in two green gumdrops!": [2862936, 9936],
+  "Two green gumdrops!": [2872872, 8784],
+  "And two green gumdrops!": [2881656, 8784],
+  "Two more green gumdrops!": [2890440, 9216],
+  "Put in three green gumdrops!": [2899656, 10512],
+  "Three green gumdrops!": [2910168, 9360],
+  "And three green gumdrops!": [2919528, 9072],
+  "Three more green gumdrops!": [2928600, 9072],
+  "Put in four green gumdrops!": [2937672, 10368],
+  "Four green gumdrops!": [2948040, 9648],
+  "Four more green gumdrops!": [2957688, 8928],
+  "Put in five green gumdrops!": [2966616, 10656],
+  "Five green gumdrops!": [2977272, 9648],
+  "Five more green gumdrops!": [2986920, 9360],
+  "Put in six green gumdrops!": [2996280, 10512],
+  "Six green gumdrops!": [3006792, 9360],
+  "Put in one yellow star!": [3016152, 9504],
+  "One yellow star!": [3025656, 7920],
+  "And one yellow star!": [3033576, 8208],
+  "One more yellow star!": [3041784, 8352],
+  "Put in two yellow stars!": [3050136, 9504],
+  "Two yellow stars!": [3059640, 7920],
+  "And two yellow stars!": [3067560, 8208],
+  "Two more yellow stars!": [3075768, 8784],
+  "Put in three yellow stars!": [3084552, 10080],
+  "Three yellow stars!": [3094632, 8640],
+  "And three yellow stars!": [3103272, 8640],
+  "Three more yellow stars!": [3111912, 8784],
+  "Put in four yellow stars!": [3120696, 9936],
+  "Four yellow stars!": [3130632, 8640],
+  "Four more yellow stars!": [3139272, 8496],
+  "Put in five yellow stars!": [3147768, 9936],
+  "Five yellow stars!": [3157704, 8784],
+  "Five more yellow stars!": [3166488, 9216],
+  "Put in six yellow stars!": [3175704, 9936],
+  "Six yellow stars!": [3185640, 8640],
+  "Put in one blue square!": [3194280, 8784],
+  "One blue square!": [3203064, 7344],
+  "And one blue square!": [3210408, 7488],
+  "One more blue square!": [3217896, 7776],
+  "Put in two blue squares!": [3225672, 8352],
+  "Two blue squares!": [3234024, 7632],
+  "And two blue squares!": [3241656, 7632],
+  "Two more blue squares!": [3249288, 7920],
+  "Put in three blue squares!": [3257208, 9072],
+  "Three blue squares!": [3266280, 8208],
+  "And three blue squares!": [3274488, 7920],
+  "Three more blue squares!": [3282408, 8064],
+  "Put in four blue squares!": [3290472, 9072],
+  "Four blue squares!": [3299544, 7776],
+  "Four more blue squares!": [3307320, 7920],
+  "Put in five blue squares!": [3315240, 9504],
+  "Five blue squares!": [3324744, 8352],
+  "Five more blue squares!": [3333096, 8496],
+  "Put in six blue squares!": [3341592, 9360],
+  "Six blue squares!": [3350952, 8352],
+  "Put in one purple swirl!": [3359304, 9648],
+  "One purple swirl!": [3368952, 7920],
+  "And one purple swirl!": [3376872, 8352],
+  "One more purple swirl!": [3385224, 8352],
+  "Put in two purple swirls!": [3393576, 9504],
+  "Two purple swirls!": [3403080, 8208],
+  "And two purple swirls!": [3411288, 8496],
+  "Two more purple swirls!": [3419784, 8640],
+  "Put in three purple swirls!": [3428424, 9936],
+  "Three purple swirls!": [3438360, 8784],
+  "And three purple swirls!": [3447144, 8784],
+  "Three more purple swirls!": [3455928, 8784],
+  "Put in four purple swirls!": [3464712, 10080],
+  "Four purple swirls!": [3474792, 8928],
+  "Four more purple swirls!": [3483720, 8928],
+  "Put in five purple swirls!": [3492648, 10656],
+  "Five purple swirls!": [3503304, 9360],
+  "Five more purple swirls!": [3512664, 9216],
+  "Put in six purple swirls!": [3521880, 10512],
+  "Six purple swirls!": [3532392, 9072],
+  "Put in one orange heart!": [3541464, 9216],
+  "One orange heart!": [3550680, 7920],
+  "And one orange heart!": [3558600, 8064],
+  "One more orange heart!": [3566664, 8784],
+  "Put in two orange hearts!": [3575448, 8928],
+  "Two orange hearts!": [3584376, 8208],
+  "And two orange hearts!": [3592584, 8064],
+  "Two more orange hearts!": [3600648, 8208],
+  "Put in three orange hearts!": [3608856, 9648],
+  "Three orange hearts!": [3618504, 8640],
+  "And three orange hearts!": [3627144, 8064],
+  "Three more orange hearts!": [3635208, 8640],
+  "Put in four orange hearts!": [3643848, 9504],
+  "Four orange hearts!": [3653352, 8352],
+  "Four more orange hearts!": [3661704, 8640],
+  "Put in five orange hearts!": [3670344, 9792],
+  "Five orange hearts!": [3680136, 8784],
+  "Five more orange hearts!": [3688920, 8928],
+  "Put in six orange hearts!": [3697848, 9792],
+  "Six orange hearts!": [3707640, 8496],
+  "Now ring the bell!": [3716136, 6192],
+  "Oops, too many! Tap the bowl to take one out!": [3722328, 15840],
+  "Move the claw on top of a toy!": [3738168, 11232]};
 /* ---------- helpers ---------- */
 const TAU = Math.PI * 2, PI = Math.PI, sin = Math.sin, cos = Math.cos, hyp = Math.hypot;
 const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
@@ -512,16 +661,18 @@ function playMusic() {
     beat++; nextBeat += st;
   }
 }
-/* Recorded voices for children who can't read yet: a storyteller, and one voice for each friend. voice.mp3 holds all the lines one after another; VOICE says where each begins */
+/* Recorded voices for children who can't read yet: a storyteller, and one voice for each friend. voice.mp3 holds all the lines one after another; VOICE says where each begins.
+   Some places that store files put a tag in front of the sound, which would shift every line, so a tag is cut off first */
 let voiceData = null, saying = 0, spoken = null; const clips = {};
-fetch('voice-f9d6bb49.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(b => { voiceData = b; }).catch(() => {});
+fetch('voice-19dd622f.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(b => { const h = b && new Uint8Array(b, 0, 10); voiceData = h && h[0] === 73 && h[1] === 68 && h[2] === 51 ? b.slice(10 + (h[6] << 21 | h[7] << 14 | h[8] << 7 | h[9])) : b; }).catch(() => {});
 const hush = () => { saying++; if (spoken) { try { spoken.stop(); } catch (e) {} spoken = null; } if (music) music.gain.setTargetAtTime(.5, ac.currentTime, .3); };
 function clip(s) { return clips[s] ||= new Promise((ok, no) => ac.decodeAudioData(voiceData.slice(VOICE[s][0], VOICE[s][0] + VOICE[s][1]), ok, no)).catch(() => { delete clips[s]; return null; }); }
-async function talk(s) {
+async function talk(s, rest) {                               // one line, or a list of lines said one after another
+  if (Array.isArray(s)) return talk(s[0], s.slice(1));
   if (quiet || !VOICE[s]) return; if (ac) hush(); const me = ++saying;
   for (let i = 0; i < 40 && (!voiceData || !ac || ac.state !== 'running'); i++) { await new Promise(r => setTimeout(r, 80)); if (me !== saying) return; } if (!voiceData || !ac || quiet) return;
   const b = await clip(s); if (!b || me !== saying || quiet) return; const n = spoken = ac.createBufferSource(); n.buffer = b; const g = ac.createGain(); g.gain.value = 1.9; n.connect(g); g.connect(out); n.start(); music.gain.setTargetAtTime(.16, ac.currentTime, .08);
-  if (el('note').textContent === s && noteT > 0) noteT = Math.max(noteT, b.duration + .8); n.onended = () => { if (spoken === n) { spoken = null; music.gain.setTargetAtTime(.5, ac.currentTime, .3); } };
+  if (el('note').textContent === s && noteT > 0) noteT = Math.max(noteT, b.duration + .8); n.onended = () => { if (spoken === n) { spoken = null; if (rest && rest.length) return void talk(rest[0], rest.slice(1)); music.gain.setTargetAtTime(.5, ac.currentTime, .3); } };
 }
 /* ---------- animals: one recipe, many friends. All of them are original characters for this game ---------- */
 const INK = '#2b2233';
@@ -858,18 +1009,22 @@ const MUDS = [0, 1, 2], mudKit = i => k => {                  // a flat, wet spl
   const a0 = i * 1.7, c = ['#4d2f1b', '#7d5232']; k.add('s', c, 0, 0, 0, [.36, .085, .33], [0, a0, 0]); for (let j = 0; j < 7; j++) { const a = a0 + j / 7 * TAU + sin(j * 5 + i) * .25, r = .3 + (j * 7 + i * 3) % 5 * .035; k.add('s', c, cos(a) * r * .72, -.008, sin(a) * r * .72, [.2, .06, .1 + (j + i) % 3 * .02], [0, -a, 0]); if ((j + i) % 2) k.add('s', c, cos(a) * (r + .2), 0, sin(a) * (r + .2), [.05 + j % 3 * .014, .035, .05 + j % 3 * .014]); } for (const [x, z] of [[.1, .05], [-.13, .1], [.02, -.14]]) k.add('s', '#8f6340', x, .06, z, [.1, .03, .08]); return k;
 };
 const muddy = (k, kind, n) => { for (const s of carSpots(kind, n, .36)) { const e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), s.n)); const o = k.m; k.m = o.clone().multiply(new THREE.Matrix4().compose(s.p, new THREE.Quaternion().setFromEuler(e), new V3(1.1, 1.1, 1.1))); mudKit(Math.floor(rnd(3)))(k); k.m = o; } return k; };
-/* ---------- the toy claw machine: he moves the claw, lets go, and it drops. Whatever comes up is a present for the panda ----------
+/* ---------- the toy claw machine: he moves the claw, presses the red button, and it drops. Now and then a toy slips out again, as in a real one. Whatever comes up is a present for the panda ----------
    (its job is still called "bubbles" inside, because saves and progress codes know it by that name) */
 const mystery = (k, c = '#ffc21a') => { k.add('h', [shade(c, .8), c], 0, .55, 0, [.55, .55, .55], [PI, 0, 0]); k.add('h', '#eaf6ff', 0, .57, 0, [.54, .54, .54], 0, { sh: .5 }); k.add('o', '#ffffff', 0, .56, 0, [.5, .5, .22], [PI / 2, 0, 0]); k.add('star', c, 0, .82, .47, .2, [-.5, 0, 0]); k.add('s', '#ffffff', -.2, .88, .34, [.1, .06, .05], [0, 0, .5]); return k; };
 const PLUSH = {
   teddy: THINGS.teddy, chick: k => BUDS.chick.f(k), robot: k => BUDS.robot.f(k), ladybug: k => BUDS.ladybug.f(k), ball: k => ballKit(k, 0, .5, 0, .5), rocket: k => { k.add('s', ['#ffffff', '#ffffff'], 0, .8, 0, [.42, .8, .42]); k.add('k', '#ff4f5e', 0, 1.42, 0, [.27, .5, .27]); k.add('s', '#2f8cff', 0, .95, .34, [.18, .18, .12]); k.add('o', '#ffd23f', 0, .95, .38, [.17, .17, .16]); for (let i = 0; i < 3; i++) { const a = i * TAU / 3 + .5; k.add('s', '#ff4f5e', cos(a) * .4, .26, sin(a) * .4, [.12, .3, .2], [0, -a, 0]); } k.add('t', '#8f97ab', 0, .04, 0, [.22, .16, .22]); },
   duck: k => { k.add('s', ['#ffc62e', '#ffe35c'], 0, .3, 0, [.46, .34, .55]); k.add('s', '#ffe35c', 0, .82, .16, .33); k.add('s', '#ff8a1f', 0, .76, .5, [.15, .06, .16]); for (const s of [-1, 1]) { k.add('m', INK, s * .14, .9, .42, .05); k.add('s', '#ffb52e', s * .43, .36, -.05, [.08, .2, .3]); } k.add('k', '#ffd23f', 0, .5, -.52, [.12, .3, .1], [-.9, 0, 0]); },
-  bunny: k => { k.add('s', ['#b9a4ec', '#d4c4fa'], 0, .42, 0, [.4, .42, .36]); k.add('s', '#d4c4fa', 0, 1, 0, .4); k.add('s', '#ffffff', 0, .38, .2, [.26, .28, .2]); for (const s of [-1, 1]) { k.add('s', '#d4c4fa', s * .18, 1.62, -.04, [.12, .42, .1], [0, 0, -s * .16]); k.add('s', '#ffb3d1', s * .18, 1.62, .04, [.06, .32, .06], [0, 0, -s * .16]); k.add('m', INK, s * .15, 1.06, .36, .055); k.add('s', '#b9a4ec', s * .24, .1, .2, [.16, .12, .22]); } k.add('m', '#ff7f94', 0, .96, .4, .05); },
+  bunny: k => { k.add('s', ['#8a62e0', '#b48cf8'], 0, .42, 0, [.4, .42, .36]); k.add('s', '#b48cf8', 0, 1, 0, .4); k.add('s', '#ffffff', 0, .38, .2, [.26, .28, .2]); for (const s of [-1, 1]) { k.add('s', '#b48cf8', s * .18, 1.62, -.04, [.12, .42, .1], [0, 0, -s * .16]); k.add('s', '#ffb3d1', s * .18, 1.62, .04, [.06, .32, .06], [0, 0, -s * .16]); k.add('m', INK, s * .15, 1.06, .36, .055); k.add('s', '#8a62e0', s * .24, .1, .2, [.16, .12, .22]); } k.add('m', '#ff7f94', 0, .96, .4, .05); },
   star: k => { k.add('star', ['#ffb71f', '#ffe45c'], 0, .62, 0, [.72, .72, .9]); for (const s of [-1, 1]) { k.add('m', INK, s * .15, .68, .27, .06); k.add('m', '#ff9f8a', s * .27, .56, .24, .06); } k.add('s', '#b8455f', 0, .54, .27, [.09, .05, .03]); },
   ufo: k => { k.add('s', ['#5b3ac8', '#a56bff'], 0, .4, 0, [.78, .22, .78]); k.add('o', '#ffd23f', 0, .4, 0, [.7, .7, .4], [PI / 2, 0, 0]); k.add('h', '#bff4ff', 0, .5, 0, [.4, .46, .4], 0, { sh: .5 }); for (let i = 0; i < 8; i++) k.add('m', ['#ffe45c', '#5cf2ff'][i % 2], cos(i * PI / 4) * .72, .36, sin(i * PI / 4) * .72, .08, 0, { glow: 1 }); },
   gift: THINGS.gift, crown: k => HATS.crown(k), dino: k => { k.add('s', ['#3fb868', '#6fe08f'], 0, .5, 0, [.42, .5, .44]); k.add('s', '#6fe08f', 0, 1.12, .12, [.36, .33, .4]); k.add('s', '#d9f7c0', 0, .46, .2, [.28, .36, .28]); k.add('k', '#4fcf78', 0, .28, -.55, [.18, .7, .16], [-1.9, 0, 0]); for (let i = 0; i < 4; i++) k.add('k', '#ff9a3c', 0, 1.42 - i * .27, -.18 - (i % 3) * .1, [.09, .24, .13], [-.6 - i * .25, 0, 0]); for (const s of [-1, 1]) { k.add('m', INK, s * .17, 1.22, .43, .055); k.add('s', '#3fb868', s * .24, .1, .14, [.17, .14, .24]); k.add('s', '#4fcf78', s * .38, .66, .2, [.09, .17, .09], [.8, 0, 0]); } },
 };
 const TOYBOX = ['teddy', 'duck', 'robot', 'bunny', 'ball', 'dino', 'rocket', 'star', 'chick', 'ufo', 'ladybug'], INSIDE = ['crown', 'gift', 'bunny', 'dino', 'rocket', 'ufo', 'teddy', 'robot'];
+/* what each toy is called when the panda asks for it: said the way it looks. Every name has two recorded lines (voice-add.py reads this list) */
+const TOYNAME = { teddy: 'pink teddy bear', duck: 'yellow duck', robot: 'silver robot', bunny: 'purple bunny', ball: 'soccer ball', dino: 'green dinosaur', rocket: 'red and white rocket', star: 'smiley yellow star', chick: 'round yellow chick', ufo: 'purple spaceship', ladybug: 'red ladybug' };
+const wishSay = n => `Ooh! Can you get me the ${TOYNAME[n]}?`, wrongSay = n => `Yay, that’s good! But I want the ${TOYNAME[n]}!`;
+const STEER = 'Move the claw on top of a toy!', PRESS = 'Now press the red button!', SLIPS = ['Oh no, it slipped! Try again!', 'Ooh, so close! One more time!'], DROP = .3;   // DROP: seconds from the button to the toys
 const toyModel = (n, size = 1.18) => { const m = n[0] === '?' ? model('toy?' + n[1], k => mystery(k, ['#ffc21a', '#ff5f9e', '#3ecb8a'][n[1]])) : model('toy' + n, k => { PLUSH[n](k); }), g = new THREE.Group(), b = new THREE.Box3().setFromObject(m), q = b.getSize(new V3()), s = size / Math.max(q.x, q.y * .86, q.z); m.scale.setScalar(s); m.position.set(-(b.min.x + b.max.x) / 2 * s, -b.min.y * s, -(b.min.z + b.max.z) / 2 * s); g.add(m); return g; };
 const CLAW = { w: 2.72, y0: 3, y1: 8, bin: -2.05, z: .45 };                    // inside of the glass box
 function clawCab(k, town) {                                   // the machine itself, the same one that stands in the middle of town
@@ -1383,8 +1538,9 @@ function photo(I) { return photos[I.i] ||= (() => { const rt = new THREE.WebGLRe
 el('muteB').innerHTML = svg('on'); el('jarI').innerHTML = svg('jar'); el('yesB').innerHTML = el('startB').innerHTML = svg('play'); el('noB').innerHTML = svg('x'); el('hand').innerHTML = svg('hand'); el('wipe').innerHTML = svg('paw');
 const show = (id, on = true) => { el(id).hidden = !on; };
 function jar(n = 0) { el('jarN').textContent = tickets(); if (n) { el('jarB').classList.remove('pop'); void el('jarB').offsetWidth; el('jarB').classList.add('pop'); } }
-let noteT = 0; function say(s, _, quietly) { el('note').textContent = s; show('note'); noteT = 3.6; if (!quietly) talk(s); }
+let noteT = 0; function say(s, _, quietly) { const list = Array.isArray(s); el('note').textContent = list ? s.join(' ') : s; show('note'); noteT = list ? 1.6 + 2.2 * s.length : 3.6; if (!quietly) talk(s); }
 function pips() {
+  setTimeout(headroom, 0);
   const p = el('pips'); if (!G || !G.n) return show('pips', false); show('pips'); const lv = STARS(G.over ? G.rd + 1 : G.rd, { at: G.over ? -1 : G.rd }), key = [G.id, G.rd, G.n, G.icon, !!G.over].join();
   if (G.n <= 5) { if (p.dataset.k !== key) { p.innerHTML = lv + Array.from({ length: G.n }, () => `<img alt="" src="${pic(G.icon)}">`).join(''); p.dataset.k = key; } [...p.querySelectorAll('img')].forEach((m, i) => m.classList.toggle('on', i < G.got)); }
   else { if (p.dataset.k !== key) { p.innerHTML = lv + `<img class="on" alt="" src="${pic(G.icon)}"><div class="bar"><i></i></div>`; p.dataset.k = key; } p.querySelector('.bar i').style.width = G.got / G.n * 100 + '%'; }
@@ -1509,7 +1665,11 @@ class Quest {
   end() { scene.remove(this.g); }
   spots(n, gap = 3.2, o = {}) { const out = [], I = this.I, far = o.far ?? 6; for (let t = 0; out.length < n && t < 4000; t++) { const g = gap * (t > 2500 ? .4 : t > 1200 ? .7 : 1), a = rnd(TAU), r = Math.sqrt(Math.random()) * (I.r - 3.6), p = new V3(I.c[0] + cos(a) * r, 0, I.c[1] + sin(a) * r); if (solids.some(s => hyp(s.x - p.x, s.z - p.z) < s.r + 1.3) || out.some(q => q.distanceTo(p) < g) || p.distanceTo(dog.p) < far) continue; out.push(p); } return out; }
 }
-const camFit = (c, w, h, elev, up = 0) => { const t = Math.tan(25 * PI / 180), d = Math.max(w / 2 / (t * cam.aspect), h / 2 / t); return { p: new V3(c.x, c.y + d * sin(elev), c.z + d * cos(elev)), l: new V3(c.x, c.y + up, c.z) }; };
+/* The bar with the stars and the caption lie over the top of the screen. In these games something he needs is up there, so the whole picture is fitted into the room below them; the sky and the walls still fill the top */
+const HEAD = new Set(['bubbles', 'cake', 'pairs', 'sling', 'dots', 'maze', 'pop', 'slide', 'party', 'window', 'blocks', 'count', 'icing', 'torch', 'orbit']); let headPx = 0, headNow = 0;
+const headroom = () => { const p = el('pips'); if (!p.hidden) headPx = Math.min(H * .34, p.offsetTop + p.offsetHeight + (W < 760 ? 68 : 44)); }, headFor = () => G && !cine && HEAD.has(G.id) ? headPx : 0;
+function headView(snap, dt) { const to = headFor(); headNow = snap ? to : near(headNow, to, 6, dt); if (headNow > .5) { cam.setViewOffset(W, H - headNow, 0, -headNow, W, H); cam.aspect = W / H; } else if (cam.view && cam.view.enabled) { cam.aspect = W / H; cam.clearViewOffset(); } }   // cam.aspect stays the shape of the screen for everyone who asks
+const camFit = (c, w, h, elev, up = 0) => { const t = Math.tan(25 * PI / 180), d = Math.max(w / 2 / (t * W / (H - headFor())), h / 2 / t); return { p: new V3(c.x, c.y + d * sin(elev), c.z + d * cos(elev)), l: new V3(c.x, c.y + up, c.z) }; };
 
 QUESTS.ducks = class extends Quest {                          // find the ducklings; shy ones run once or twice before they follow
   constructor(id) { super(id); this.icon = 'duckling'; this.n = Math.min(8, 2 + this.L); this.ds = this.spots(this.n, 6, { far: 7 }).map(p => { const a = new Animal(DUCKLING, 'duckling'); a.p = p; a.st = 'sit'; a.shy = this.L < 2 ? 0 : 1 + Math.floor(this.L / 4); a.peep = rnd(3); this.g.add(a.g); return a; }); this.line = []; }
@@ -1712,62 +1872,88 @@ QUESTS.bubbles = class extends Stage {
     super(id, { sky: 1 }); const A = this.rd; this.icon = 'teddy'; this.n = A ? 5 : 4; this.belt = A; this.wish = null;
     this.deco(ground(checkMat('fair', '#ffe3c4', '#fff4e2'), 90, 70, 0, 0, -12, 18, 14)); this.room(k => { farHills(k, { z0: -40, y: -1 }); picket(k, -30, -7, -9); picket(k, 7, 30, -9); flowerbed(k, -18, -7.2, -7.9, 16); flowerbed(k, 7.2, 18, -7.9, 16); for (const [x, z, q] of [[-9.5, -14, 1.5], [10.5, -15, 1.6], [-16, -11, 1.3], [17, -12, 1.4]]) tree(k, x, z, q); bunting(k, [-16, 11, -7], [0, 12.4, -5], 18, 1.4); bunting(k, [0, 12.4, -5], [16, 11, -7], 18, 1.4);
       for (const s of [-1, 1]) k.at(s * 8.4, 0, -4.6, -s * .3, 1, k => { k.bx(['#c9824a', '#e8a86a'], 4, 1.5, 1.6, 0, .75, 0, 0, .1); for (const q of [-1, 1]) k.add('c', '#ffffff', q * 1.85, 2.4, .6, [.09, 3.4, .09]); for (let i = 0; i < 6; i++) k.bx(i % 2 ? '#ffffff' : s > 0 ? '#4aa3ff' : '#ff6f98', .74, .14, 2.4, -1.85 + i * .74, 4.1, .2, [.24, 0, 0], .05); for (let i = 0; i < 3; i++) k.at(-1.1 + i * 1.1, 1.5, .2, 0, .7, [THINGS.teddy, PLUSH.duck, PLUSH.star][(i + (s > 0 ? 1 : 0)) % 3]); }); }); this.deco((() => { const k = new Kit(); clawCab(k); return k.mesh(M.land, false, false); })());
+    this.add(model('clawledge', k => { k.bx(['#5a2fc0', '#8b5cf0'], 3.5, .16, .95, .42, .98, 2.3, 0, .06, { sh: .3 }); k.bx('#ffc93a', 3.56, .08, .08, .42, 1.02, 2.77, 0, .03, { sh: .6 }); }));   // the toys he has won stand here
     this.lamps = [0, 1].map(i => this.add(model('clawlamps' + i, clawBulbs(i)))); this.add(model('clawglass', k => { k.bx('#e8fbff', CLAW.w * 2, 5, .05, 0, 5.5, 1.6, 0, .02, { glass: 1 }); })).traverse(o => o.isMesh && (o.material = this.pane = M.glass.clone(), o.material.opacity = .1)); this.shine = this.add(model('clawshine', k => { for (const [x, w] of [[-.4, .5], [.35, .18]]) k.add(flat([[x, 0], [x + w, 0], [x + w + 1.7, 4.8], [x + 1.7, 4.8]], .01, 0), '#ffffff', 0, 0, 0, 1); }), .1, 3.1, 1.66); this.shine.traverse(o => o.isMesh && (o.material = uni('#ffffff', { opacity: .1 }), o.castShadow = false));
     const wide = this.wide = cam.aspect > .8; this.a = pal('panda'); this.a.g.scale.setScalar(wide ? 1.15 : .82); this.add(this.a.g, wide ? -5.1 : -2.3, 0, wide ? 2 : 3.5); this.a.g.rotation.y = wide ? .5 : .35; this.h = this.hero(wide ? 1.1 : .8); this.h.g.position.set(wide ? 5.1 : 2.35, 0, wide ? 2 : 3.5); this.h.g.rotation.y = wide ? -.5 : -.35;
     if (A) { this.add(model('clawbelt', k => { k.bx('#4a3a78', 3.95, .2, 1.2, .62, 3.5, CLAW.z, 0, .09); k.bx('#ffc93a', 4, .1, .1, .62, 3.5, CLAW.z + .62, 0, .03, { sh: .6 }); for (let i = 0; i < 5; i++) k.add('c', '#cfd6e6', -1.1 + i * .86, 3.36, CLAW.z + .5, [.13, .2, .13], [PI / 2, 0, 0], { sh: .7 }); })); this.bars = Array.from({ length: 9 }, () => this.add(model('clawbar', k => k.bx('#8b72d8', .12, .03, 1.14, 0, 0, 0, 0, .01)), 0, 3.605, CLAW.z)); }
-    this.stickM = this.add(new THREE.Group(), -.55, 2.86, 1.95); this.stickM.add(model('clawstick', k => { k.add('c', '#cfd6e6', 0, .3, 0, [.08, .6, .08], 0, { sh: .8 }); k.add('s', ['#2f8cff', '#7cc4ff'], 0, .72, 0, .3, 0, { sh: .5 }); k.add('c', '#33215c', 0, .02, 0, [.3, .08, .3]); })); this.add(model('clawring', k => k.add('c', '#ffffff', 0, 0, 0, [.62, .16, .62])), 1.05, 2.88, 1.95).rotation.x = .3; this.btn = this.add(model('clawbtn', k => { k.add('c', ['#d9203f', '#ff4f5e'], 0, .08, 0, [.5, .24, .5], 0, { sh: .5 }); k.add('s', '#ff6a70', 0, .2, 0, [.48, .12, .48], 0, { sh: .5 }); }), 1.05, 2.98, 1.98); this.btn.rotation.x = .3;
+    this.stickM = this.add(new THREE.Group(), -.55, 2.86, 1.95); this.stickM.add(model('clawstick', k => { k.add('c', '#cfd6e6', 0, .3, 0, [.08, .6, .08], 0, { sh: .8 }); k.add('s', ['#2f8cff', '#7cc4ff'], 0, .72, 0, .3, 0, { sh: .5 }); k.add('c', '#33215c', 0, .02, 0, [.3, .08, .3]); })); this.add(model('clawring', k => { k.add('c', '#ffffff', 0, 0, 0, [.82, .16, .82]); k.add('c', '#ffc93a', 0, .04, 0, [.74, .16, .74], 0, { sh: .6 }); }), 1.2, 2.88, 1.95).rotation.x = .3; this.btn = this.add(model('clawbtn', k => { k.add('c', ['#d9203f', '#ff3f50'], 0, .1, 0, [.64, .3, .64], 0, { sh: .5 }); k.add('s', '#ff5f68', 0, .25, 0, [.62, .14, .62], 0, { sh: .5 }); }), 1.2, 2.98, 1.98); this.btn.rotation.x = .3;
     this.c = new Claw(); this.add(this.c.g, 0, 6.9, CLAW.z); this.add(this.c.wire, 0, 7.4, CLAW.z); this.car = this.add(model('clawcar', k => { k.bx(['#5a2fc0', '#8b5cf0'], .9, .26, .6, 0, 0, 0, 0, .08, { sh: .4 }); }), 0, 7.78, CLAW.z); this.beam = this.add(model('clawbeam', k => k.add(new THREE.CylinderGeometry(.16, .62, 1, 18, 1, true), '#fff2a0')), 0, 0, CLAW.z); this.beam.traverse(o => o.isMesh && (o.material = uni('#fff2a0', { opacity: .2, side: THREE.DoubleSide }), o.castShadow = false));
-    this.x = this.tx = .55; this.st = 'steer'; this.cy = 6.9; this.want = 0; this.toys = []; this.fly = []; this.won = []; this.bag = []; this.miss = 0; this.v = A ? Math.min(1.15, .34 + this.L * .085) * (A === 2 ? -1 : 1) : 0; this.gap = A ? (A === 1 ? 1.42 : 1.24) : 1.04; const m = A ? 3 : 4; this.span = m * this.gap; for (let i = 0; i < m; i++) this.toy(-1 + (i + (A ? .4 : 0)) * this.gap);
+    this.x = this.tx = .55; this.st = 'steer'; this.cy = 6.9; this.want = 0; this.toys = []; this.fly = []; this.won = []; this.bag = []; this.miss = this.bad = this.good = 0; this.log = []; this.v = A ? Math.min(1.15, .34 + this.L * .085) * (A === 2 ? -1 : 1) : 0; this.gap = A ? (A === 1 ? 1.42 : 1.24) : 1.04; const m = A ? 3 : 4; this.span = m * this.gap; for (let i = 0; i < m; i++) this.toy(-1 + (i + (A ? .4 : 0)) * this.gap);
     if (A === 2) { this.bub = this.add(new THREE.Group(), wide ? -3.75 : -1.75, wide ? 4.3 : 3.35, wide ? 2.6 : 3.7); this.bub.add(model('clawbub', k => { k.add('s', '#ffffff', 0, 0, -.3, [.98, .9, .2]); for (const [x, y, r] of [[-.62, -.98, .17], [-.86, -1.28, .1]]) k.add('s', '#ffffff', x, y, -.1, [r, r, .08]); })); this.ask(); }
   }
-  draw() { if (!this.bag.length) this.bag = TOYBOX.slice().sort(() => Math.random() - .5); let n = this.bag.pop(); if (this.toys.some(t => t.n === n) && this.bag.length) n = this.bag.pop(); return n; }
-  toy(x) { const surprise = this.belt !== 2 && Math.random() < .34 && !this.toys.some(t => t.n[0] === '?'), n = surprise ? '?' + Math.floor(rnd(3)) : this.draw(), g = toyModel(n); this.add(g, x, 3.62, CLAW.z); g.scale.setScalar(.01); g.rotation.y = rnd(-.25, .25); const t = { g, n, x, t: 0, w: 0 }; this.toys.push(t); return t; }
-  ask() {                                                     // the panda dreams of one of the toys that is in the machine
-    const o = this.toys.filter(t => t.n !== this.wish && t.st !== 'gone'), t = pick(o.length ? o : this.toys); this.wish = t.n; if (this.bubToy) this.bub.remove(this.bubToy); this.bubToy = toyModel(t.n, 1.05); this.bubToy.position.y = -.52; this.bub.add(this.bubToy); this.bub.k = 0; this.a.wave = 1.4;
+  draw() {                                                    // never two of a kind in the machine, and in the last round nothing that sounds like another (a yellow duck and a yellow chick)
+    const near = { duck: 'chick', chick: 'duck' }, has = n => this.toys.some(t => t.n === n || this.belt === 2 && t.n === near[n]); for (let i = 0; i < 40; i++) { if (!this.bag.length) this.bag = TOYBOX.slice().sort(() => Math.random() - .5); const n = this.bag.pop(); if (!has(n)) return n; } return 'teddy';
   }
+  toy(x) { const surprise = this.belt !== 2 && Math.random() < .34 && !this.toys.some(t => t.n[0] === '?'), n = surprise ? '?' + Math.floor(rnd(3)) : this.draw(), g = toyModel(n); this.add(g, x, 3.62, CLAW.z); g.scale.setScalar(.01); g.rotation.y = rnd(-.25, .25); const t = { g, n, x, t: 0, w: 0 }; this.toys.push(t); return t; }
+  ask() {                                                     // the panda dreams of one of the toys that is in the machine, and says which
+    const o = this.toys.filter(t => t.n !== this.last && !t.st), t = pick(o.length ? o : this.toys); this.wish = this.last = t.n; this.off = 0; if (this.bubToy) this.bub.remove(this.bubToy); this.bubToy = toyModel(t.n, 1.05); this.bubToy.position.y = -.52; this.bub.add(this.bubToy); this.bub.k = 0; this.a.wave = 1.4; if (this.asked) say(wishSay(t.n));
+  }
+  remind() { if (this.belt === 2) { if (this.wish) { say(wishSay(this.wish)); this.bub.k = .5; this.a.wave = 1.2; } } else if (!this.belt && this.st === 'steer') say(this.under() ? PRESS : STEER); else talk(JOBS[this.id].say); }
   at(t) { return this.belt ? (((t.x + 1.35) % this.span + this.span) % this.span) - 1.35 : t.x; }
   edge(x) { return this.belt ? clamp(Math.min(x + 1.4, this.span - 1.35 - x) * 3.2, 0, 1) : 1; }
-  lead(t) { let x = this.at(t); for (let i = 0; i < 4; i++) x = this.at({ x: t.x + this.v * (Math.abs(x - this.x) / 6.5 + .46) }); return x; }
+  lead(t) { let x = this.at(t); for (let i = 0; i < 4; i++) x = this.at({ x: t.x + this.v * (Math.abs(x - this.x) / 6.5 + DROP) }); return x; }
+  soonAt(t) { return this.at({ x: t.x + this.v * DROP }); }     // where a toy will be when the claw gets down there
+  under(k = .8) { let b = null, bd = this.tol() * k; for (const t of this.toys) { const x = this.soonAt(t), d = Math.abs(x - this.x); if (!t.st && t.t > .4 && d < bd && this.edge(x) > .5) { bd = d; b = t; } } return b; }
   tick(dt) {
-    this.a.tick(dt); this.h.tick(dt); const T = this.t, c = this.c; this.lamps.forEach((m, i) => m.visible = (Math.floor(T * (this.show ? 9 : 2.6)) + i) % 2 === 0); if (this.bub) { this.bub.k = Math.min(1, (this.bub.k || 0) + dt * 3); this.bub.scale.setScalar((this.wide ? 1.15 : .8) * back(this.bub.k) * (1 + sin(T * 3) * .03)); this.bubToy.rotation.y = sin(T * 1.6) * .5; if (this.belt === 2 && !this.asked && T > .15) { this.asked = 1; say('Ooh! Can you get me this one?'); } }
+    this.a.tick(dt); this.h.tick(dt); const T = this.t, c = this.c; this.lamps.forEach((m, i) => m.visible = (Math.floor(T * (this.show ? 9 : 2.6)) + i) % 2 === 0); if (this.bub) { this.bub.k = Math.min(1, (this.bub.k || 0) + dt * 3); this.bub.scale.setScalar((this.wide ? 1.15 : .8) * back(this.bub.k) * (1 + sin(T * 3) * .03)); this.bubToy.rotation.y = sin(T * 1.6) * .5; if (this.belt === 2 && !this.asked && T > .15) { this.asked = 1; say(wishSay(this.wish)); } }
+    if (!this.belt && !this.over && this.st === 'steer' && !this.show) { if (!this.told && T > .3) { this.told = 1; say(STEER); } else if (this.told === 1 && !this.pressed && T > 2.4 && !this.held && this.moved && this.under()) { this.told = 2; say(PRESS); } }
     /* the toys: still in the first round, riding along on a belt after that */
-    for (const t of this.toys) { t.t += dt; if (t.st) continue; t.x += this.v * dt * (this.over ? 0 : 1); const x = this.at(t), under = this.st === 'steer' && Math.abs(x - this.x) < this.tol() * .8; t.w = near(t.w, under ? 1 : 0, 10, dt); t.g.position.set(x, 3.62 + (this.belt ? .02 : 0) + t.w * .1 + (this.jig > 0 ? Math.abs(sin(T * 22 + t.x)) * .16 * this.jig : 0), CLAW.z); t.g.rotation.z = sin(T * 9) * .07 * t.w; t.g.scale.setScalar(Math.max(.01, back(Math.min(1, t.t * 2.4)) * this.edge(x) * (1 + t.w * .08))); } this.jig = Math.max(0, (this.jig || 0) - dt * 2);
+    const aimed = this.st === 'steer' && !this.over ? this.under() : null;
+    for (const t of this.toys) { t.t += dt; if (t.st === 'held') continue; t.x += this.v * dt * (this.over ? 0 : 1); const x = this.at(t), g = t.g; if (t.st === 'back') { this.tumble(t, x, dt); continue; }
+      t.w = near(t.w, t === aimed ? 1 : 0, 10, dt); const hint = this.belt === 2 && t.n === this.wish && this.off > 1 ? Math.abs(sin(T * 5)) * .22 : 0;   // two other toys in a row: the wished one starts to hop
+      g.position.set(x, 3.62 + (this.belt ? .02 : 0) + t.w * .1 + hint + (this.jig > 0 ? Math.abs(sin(T * 22 + t.x)) * .16 * this.jig : 0), CLAW.z); g.rotation.z = sin(T * 9) * .07 * t.w; g.scale.setScalar(Math.max(.01, back(clamp(t.t * 2.4, 0, 1)) * this.edge(x) * (1 + t.w * .08))); } this.jig = Math.max(0, (this.jig || 0) - dt * 2);
     if (this.bars) { this.roll = (this.roll || 0) + this.v * dt * (this.over ? 0 : 1); this.bars.forEach((m, i) => m.position.x = -1.3 + (((this.roll + i * .427) % 3.84) + 3.84) % 3.84); }
     if (this.soon > 0 && (this.soon -= dt) <= 0 && !this.over) this.ask();
     /* the claw */
-    const ox = this.x; if (this.st === 'steer') { this.x += clamp(this.tx - this.x, -6.5 * dt, 6.5 * dt); this.cy = near(this.cy, 6.9, 9, dt); c.set(near(c.k, 1, 9, dt)); if (this.want && Math.abs(this.x - this.tx) < .06 && !this.over) { this.want = 0; this.st = 'drop'; this.s = 0; this.push = 1; S.whoosh(); } }
+    const ox = this.x; if (this.st === 'steer') { this.x += clamp(this.tx - this.x, -6.5 * dt, 6.5 * dt); this.cy = near(this.cy, 6.9, 9, dt); c.set(near(c.k, 1, 9, dt)); if (this.want && Math.abs(this.x - this.tx) < .06 && !this.over) { this.want = 0; this.st = 'drop'; this.s = 0; this.push = 1; this.park = this.x; S.whoosh(); } }
     else if (this.st === 'drop') { this.cy = Math.max(4.95, this.cy - 6.8 * dt); if (this.cy <= 4.95) this.grab(); }
     else if (this.st === 'shut') { this.s += dt * 5.5; c.set(lerp(1, this.got1 ? .34 : 0, Math.min(1, this.s))); if (this.s >= 1) { this.st = 'lift'; this.got1 ? S.got(2) : S.no(); } }
-    else if (this.st === 'lift') { this.cy = Math.min(6.9, this.cy + 4.4 * dt); if (this.cy >= 6.9) { if (this.got1) this.st = 'carry'; else { this.st = 'steer'; this.tx = this.x; } } }
-    else if (this.st === 'carry') { this.x += clamp(CLAW.bin - this.x, -4.6 * dt, 4.6 * dt); if (Math.abs(this.x - CLAW.bin) < .03) { this.st = 'open'; this.s = 0; } }
+    else if (this.st === 'lift') { this.cy = Math.min(6.9, this.cy + 4.4 * dt); if (this.slip === 'lift' && this.cy > this.let) this.letGo(); if (this.cy >= 6.9) { if (this.got1) this.st = 'carry'; else { this.st = 'steer'; this.tx = this.park; if (this.void) { this.void = 0; if (this.belt !== 2) say('Almost!'); } } } }
+    else if (this.st === 'carry') { this.x += clamp(CLAW.bin - this.x, -4.6 * dt, 4.6 * dt); if (this.slip === 'carry' && this.x < this.let) { this.letGo(); this.st = 'steer'; this.tx = this.park; } else if (Math.abs(this.x - CLAW.bin) < .03) { this.st = 'open'; this.s = 0; } }
     else if (this.st === 'open') { this.s += dt * 7; c.set(lerp(.34, 1, Math.min(1, this.s))); if (this.s >= 1) { const t = this.got1; this.got1 = null; t.st = 'fall'; t.v = 0; t.g.traverse(o => o.castShadow = false); this.fly.push(t); this.st = 'steer'; this.tx = .55; } }
-    const vx = (this.x - ox) / Math.max(dt, .001); this.lean = near(this.lean || 0, -vx * .05, 7, dt); c.g.position.set(this.x, this.cy, CLAW.z); c.g.rotation.z = this.lean + sin(T * 2.2) * .02; this.car.position.x = this.x; c.wire.position.set(this.x, this.cy + .4, CLAW.z); c.wire.scale.set(1, Math.max(.05, 7.7 - this.cy - .4), 1); this.stickM.rotation.z = near(this.stickM.rotation.z, clamp(-vx * .09, -.5, .5), 12, dt); this.push = Math.max(0, (this.push || 0) - dt * 2.4); this.btn.position.y = 2.98 - (this.push > .4 ? .12 : 0); if (Math.abs(vx) > 1 && (this.hum = (this.hum || 0) - dt) < 0) { this.hum = .09; snd(t => tone(t, 190 + Math.abs(vx) * 14, .07, .035, 'square')); }
+    const vx = (this.x - ox) / Math.max(dt, .001); this.lean = near(this.lean || 0, -vx * .05, 7, dt); c.g.position.set(this.x, this.cy, CLAW.z); c.g.rotation.z = this.lean + sin(T * 2.2) * .02; this.car.position.x = this.x; c.wire.position.set(this.x, this.cy + .4, CLAW.z); c.wire.scale.set(1, Math.max(.05, 7.7 - this.cy - .4), 1); this.stickM.rotation.z = near(this.stickM.rotation.z, clamp(-vx * .09, -.5, .5), 12, dt); this.push = Math.max(0, (this.push || 0) - dt * 2.4); this.btn.position.y = 2.98 - (this.push > .4 ? .17 : 0); const ready = this.st === 'steer' && !this.over && !(this.soon > 0) && !!this.under(); this.btn.scale.setScalar(1 + (this.glow = near(this.glow || 0, ready ? 1 : 0, 9, dt)) * (.07 + sin(T * 9) * .07)); if (Math.abs(vx) > 1 && (this.hum = (this.hum || 0) - dt) < 0) { this.hum = .09; snd(t => tone(t, 190 + Math.abs(vx) * 14, .07, .035, 'square')); }
     const lit = this.st === 'steer' && !this.over; this.beam.visible = lit; if (lit) { this.beam.position.set(this.x, 5.05, CLAW.z); this.beam.scale.set(1, 2.6, 1); }
-    if (this.got1) { this.got1.g.position.set(this.x, this.cy - 1.62, CLAW.z); this.got1.g.rotation.z = this.lean * 1.5 + sin(T * 7) * .06; }
+    if (this.got1) { this.got1.g.position.set(this.x, this.cy - 1.62, CLAW.z); this.got1.g.rotation.z = this.lean * 1.5 + sin(T * 7) * .06; if (this.slip) { const k = this.st === 'carry' ? 1 : clamp((this.cy - 4.95) / 1.2, 0, 1); this.got1.g.rotation.z += sin(T * 26) * .13 * k; this.got1.g.position.y -= k * .13; } }
     /* down the hole, out of the door, a big hello, and over to the panda */
-    this.show = 0; for (let i = this.fly.length - 1; i >= 0; i--) { const t = this.fly[i], g = t.g; if (t.st === 'fall') { t.v += 30 * dt; g.position.y -= t.v * dt; if (g.position.y < 3) { t.st = 'out'; t.s = 0; S.boing(); this.deal(t); } } else if (t.st === 'out') { this.show = 1; t.s += dt * 2.1; const u = ease(Math.min(1, t.s)), to = this.wide ? [0, 4.3, 4.8] : [0, 4.6, 4.2]; g.position.set(lerp(CLAW.bin, to[0], u), lerp(1, to[1], u) + sin(u * PI) * .8, lerp(2.2, to[2], u)); g.rotation.set(0, (1 - u) * -6, 0); g.scale.setScalar(lerp(.4, 1.75, u)); if (t.s >= 1) { t.st = 'hello'; t.s = 0; if (t.n[0] !== '?') this.tada(g); } }
-      else if (t.st === 'hello') { this.show = 1; t.s += dt; if (t.n[0] === '?') { g.rotation.z = sin(t.s * 40) * .16 * Math.min(1, t.s * 2); if (t.s > .62) { const p = g.position.clone(); this.g.remove(g); t.n = pick(INSIDE.filter(n => !this.won.some(w => w.n === n))) || 'crown'; t.g = toyModel(t.n); t.g.traverse(o => o.castShadow = false); this.add(t.g, p.x, p.y, p.z); t.s = 0; S.pop(); this.tada(t.g); } } else { g.rotation.y = t.s * 3.2; g.rotation.z = 0; g.scale.setScalar(1.75 * (1 + sin(Math.min(1, t.s * 3) * PI) * .22)); if (t.s > .85) { t.st = 'home'; t.s = 0; t.from = g.position.clone(); const n = this.won.length; this.won.push(t); t.g.traverse(o => o.castShadow = true); t.to = this.wide ? new V3(-3.7 + n * 1.15, 0, 4.3) : new V3(-1.15 + (n % 3) * 1.12, 0, 4.7 + Math.floor(n / 3) * .95); } } }
-      else if (t.st === 'home') { t.s += dt * 2.3; const u = ease(Math.min(1, t.s)); g.position.lerpVectors(t.from, t.to, u); g.position.y += sin(u * PI) * 1.6; g.rotation.y = lerp(g.rotation.y, 0, u); g.scale.setScalar(lerp(1.75, .86, u)); if (t.s >= 1) { this.fly.splice(i, 1); S.dig(); } } }
-    if (this.over) { this.a.mood = this.h.mood = 1; this.won.forEach((t, i) => { if (!this.fly.includes(t)) t.g.position.y = Math.abs(sin(T * 7 + i)) * .4; }); }
+    this.show = 0; for (let i = this.fly.length - 1; i >= 0; i--) { const t = this.fly[i], g = t.g; if (t.st === 'fall') { t.v += 30 * dt; g.position.y -= t.v * dt; if (g.position.y < 3) { t.st = 'out'; t.s = 0; S.boing(); this.deal(t); } } else if (t.st === 'out') { this.show = 1; t.s += dt * 2.1; const u = ease(Math.min(1, t.s)), to = this.wide ? [0, 4.3, 4.8] : [0, 4.6, 4.2]; g.position.set(lerp(CLAW.bin, to[0], u), lerp(1, to[1], u) + sin(u * PI) * .8, lerp(2.2, to[2], u)); g.rotation.set(0, (1 - u) * -6, 0); g.scale.setScalar(lerp(.4, 1.75, u)); if (t.s >= 1) { t.st = 'hello'; t.s = 0; if (t.no) this.nice(g); else if (t.n[0] !== '?') this.tada(g); } }
+      else if (t.st === 'hello') { this.show = 1; t.s += dt; if (t.n[0] === '?') { g.rotation.z = sin(t.s * 40) * .16 * Math.min(1, t.s * 2); if (t.s > .62) { const p = g.position.clone(); this.g.remove(g); t.n = pick(INSIDE.filter(n => !this.won.some(w => w.n === n))) || 'crown'; t.g = toyModel(t.n); t.g.traverse(o => o.castShadow = false); this.add(t.g, p.x, p.y, p.z); t.s = 0; S.pop(); this.tada(t.g); } } else { g.rotation.y = t.s * 3.2; g.rotation.z = 0; g.scale.setScalar(1.75 * (1 + sin(Math.min(1, t.s * 3) * PI) * .22)); if (t.s > .85 && t.no) { t.st = 'home'; t.s = 0; t.from = g.position.clone(); t.to = this.h.g.position.clone().add(new V3(0, 1.5, .9)); } else if (t.s > .85) { t.st = 'home'; t.s = 0; t.from = g.position.clone(); const n = this.won.length; this.won.push(t); t.g.traverse(o => o.castShadow = true); t.to = new V3(-.92 + n * .66, 1.08, 2.42); } } }
+      else if (t.st === 'home') { t.s += dt * 2.3; const u = ease(Math.min(1, t.s)); g.position.lerpVectors(t.from, t.to, u); g.position.y += sin(u * PI) * 1.6; g.rotation.y = lerp(g.rotation.y, 0, u); g.scale.setScalar(lerp(1.75, t.no ? .3 : .54, u)); if (t.s >= 1) { this.fly.splice(i, 1); if (t.no) { this.g.remove(g); this.h.mood = 1.2; burst(t.to, 9, ['#ff6fb0', '#ffc6df'], { v: 3, up: 4 }); S.pop(); } else S.dig(); } } }
+    if (this.over) { this.a.mood = this.h.mood = 1; this.won.forEach((t, i) => { if (!this.fly.includes(t)) t.g.position.y = t.to.y + Math.abs(sin(T * 7 + i)) * .3; }); }
   }
   tada(g) { S.win(); const p = g.position.clone(); p.y += .8; burst(p, 34, BRIGHT, { v: 7, up: 5 }); ring3(p, '#fff2a0', 2); this.a.mood = this.h.mood = 1.1; }
-  tol() { return this.belt ? Math.max(.52, .74 - this.L * .02) + (this.miss > 1 ? .4 : 0) : .75; }
+  nice(g) { S.ding(); ring3(g.position.clone().setY(g.position.y + .8), '#ffffff', 1.4); this.h.mood = 1; this.bub.k = .4; this.a.wave = 1.4; if (this.wish) say(wrongSay(this.wish)); }   // a kind word, but no star: he asks for his toy again
+  tol() { return this.belt ? Math.max(.52, .74 - this.L * .02) + (this.miss > 1 ? .3 : 0) : .75; }
+  /* Real claws let go now and then. Never on his very first toy, never more than once in a row in round one (twice in the others, empty grabs counted), and never a whole round without it */
+  loose(off) { const R = this.rd; if (this.bad >= (R ? 2 : 1) || !R && !this.good && !this.bad && !save.n[this.id]) return 0; if (this.good >= (R ? 2 : 3)) return 1; return Math.random() < [.22, .3, .34][R] * (.75 + off * .5) ? 1 : 0; }
   grab() {
-    let b = null, bd = this.tol(); for (const t of this.toys) { const d = Math.abs(this.at(t) - this.x); if (!t.st && d < bd && this.edge(this.at(t)) > .5) { bd = d; b = t; } } this.st = 'shut'; this.s = 0; this.jig = 1; S.dig();
-    if (b) { this.got1 = b; b.st = 'held'; this.miss = 0; burst(new V3(this.x, 4.2, CLAW.z + .4), 8, '#ffffff', { v: 3, up: 2 }); b.g.scale.setScalar(1); const x = b.x, i = this.toys.indexOf(b); this.toys.splice(i, 1); const q = this.toy(x); if (this.belt === 2) q.t = -.4; } else { this.miss++; this.ease(1); }
+    let b = null, bd = this.tol(); const T = bd; for (const t of this.toys) { const d = Math.abs(this.at(t) - this.x); if (!t.st && d < bd && this.edge(this.at(t)) > .5) { bd = d; b = t; } } this.st = 'shut'; this.s = 0; this.jig = 1; this.slip = null; S.dig();
+    if (!b) { this.miss++; this.bad++; this.void = 1; this.log.push('empty'); this.ease(1); return; }
+    this.got1 = b; b.st = 'held'; b.w = 0; this.miss = 0; burst(new V3(this.x, 4.2, CLAW.z + .4), 8, '#ffffff', { v: 3, up: 2 }); b.g.scale.setScalar(1);
+    if (this.loose(bd / T)) { this.bad++; this.good = 0; this.slip = this.x > -.2 && Math.random() < .5 ? 'carry' : 'lift'; this.let = this.slip === 'lift' ? rnd(5.7, 6.5) : lerp(this.x, -.95, rnd(.45, .8)); this.log.push('slip'); return; }
+    this.good++; this.bad = 0; this.log.push(this.belt === 2 && b.n !== this.wish ? 'other' : 'toy'); const x = b.x; this.toys.splice(this.toys.indexOf(b), 1); const q = this.toy(x); if (this.belt === 2) q.t = -.4;
   }
-  deal(t) {                                                   // every toy is a present and nothing is ever taken back; in the last round the wished one is what counts
-    if (this.belt === 2 && t.n !== this.wish) { S.ding(); this.wrong = (this.wrong || 0) + 1; if (!this.toys.some(q => q.n === this.wish)) this.ask(); return; } this.hit(1); if (this.belt === 2 && !this.over) this.soon = 1.1;
+  letGo() { const t = this.got1; this.got1 = this.slip = null; t.st = 'back'; t.v = 0; t.n1 = 0; t.spin = rnd(1.5, 3) * (Math.random() < .5 ? -1 : 1); this.c.set(.12); S.no(); this.a.mood = .3; this.oh = ((this.oh || 0) + 1) % 2; say(SLIPS[1 - this.oh]); }
+  tumble(t, x, dt) {                                          // it falls, bounces, and hops back to its own place
+    const g = t.g, y = 3.62; if (t.n1 < 2) { t.v += 24 * dt; g.position.y -= t.v * dt; g.rotation.z += t.spin * dt; if (g.position.y <= y) { g.position.y = y; t.v *= -.42; t.n1++; S.boing(); this.jig = .6; burst(g.position.clone().setZ(CLAW.z + .5), 6, '#ffffff', { v: 2, up: 2 }); if (t.n1 > 1) t.s = 0; } return; }
+    t.s = Math.min(1, t.s + dt * 2.6); g.position.x = near(g.position.x, x, 9, dt); g.position.y = y + sin(t.s * PI) * .5; g.rotation.z = near(g.rotation.z, 0, 12, dt); g.scale.setScalar(Math.max(.01, lerp(1, this.edge(x), t.s))); if (t.s >= 1) { t.st = null; t.t = 1; }
+  }
+  deal(t) {                                                   // in the last round only the wished toy is worth a star; any other one goes to the dog, who is glad to have it
+    if (this.belt === 2 && t.n !== this.wish) { t.no = 1; this.off = (this.off || 0) + 1; return; } this.hit(1); if (this.belt === 2) { this.wish = null; if (!this.over) this.soon = 1.1; }
   }
   point(x) { const r = aim(x, 0), t = (CLAW.z - r.origin.z) / Math.min(r.direction.z, -.02); return clamp(r.origin.x + r.direction.x * t, CLAW.bin + .8, CLAW.w - .3); }
-  down(x, y) { if (this.over) return true; const s = onScreen(this.btn.position); if (hyp(s.x - x, s.y - y) < pxPer(this.btn.position) * .85) { this.held = 0; if (this.st === 'steer') { this.tx = this.x; this.want = 1; } this.push = 1; S.tap(); return true; } this.held = 1; if (this.st === 'steer') this.tx = this.point(x); this.fx = x; return true; }
-  move(x) { if (this.held) { this.fx = x; if (this.st === 'steer') this.tx = this.point(x); } }
-  up() { if (!this.held) return; this.held = 0; if (this.st === 'steer' && !this.over) { this.tx = this.point(this.fx); this.want = 1; } }
-  key(d) { if (this.st !== 'steer' || this.over) return; if (d) this.tx = clamp(this.tx + d * .8, CLAW.bin + .8, CLAW.w - .3); else this.want = 1; }
+  press() { this.push = 1; S.tap(); if (this.st !== 'steer' || this.over || this.soon > 0) return; this.pressed = 1; this.want = 1; }
+  onButton(x, y) { const p = this.btn.position, s = onScreen(p), q = pxPer(p); return hyp(s.x - x, s.y - y) < q * 1.15 || y > onScreen(new V3(0, 3.25, 1.95)).y && x > s.x - q * .95; }   // the button, and all the room beside and below it
+  down(x, y) { if (this.over) return true; if (this.onButton(x, y)) { this.held = 0; this.press(); return true; } this.held = 1; this.want = 0; this.move(x); return true; }
+  move(x) { if (this.held && this.st === 'steer' && !this.over) { this.tx = this.point(x); this.moved = 1; } }
+  up() { this.held = 0; }                                     // letting go leaves the claw where it is: only the button sends it down
+  key(d) { if (this.st !== 'steer' || this.over) return; if (d) { this.tx = clamp(this.tx + d * .5, CLAW.bin + .8, CLAW.w - .3); this.moved = 1; } else this.press(); }
   best() { const q = this.toys.filter(t => !t.st && t.t > .5 && (this.belt !== 2 || t.n === this.wish)).map(t => ({ t, x: this.lead(t) })).filter(o => o.x > CLAW.bin + .8 && o.x < CLAW.w - .4 && this.edge(o.x) > .9); q.sort((a, b) => Math.abs(a.x - this.x) - Math.abs(b.x - this.x)); return q[0]; }
-  hand() { if (this.st !== 'steer' || this.want || this.over) return null; const b = this.best(); return b && new V3(b.x, 4.3, CLAW.z); }
-  help() { if (this.st !== 'steer' || this.want || this.show) return null; const t = this.stick(this.toys, t => !t.st && t.t > .5, (a, b) => Math.abs(a.x - .5) - Math.abs(b.x - .5)); return t && { p: new V3(this.at(t), 4.2, CLAW.z + .4) }; }
-  cam() { return camFit(new V3(0, this.wide ? 4.6 : 4.5, 0), 6.9, this.wide ? 10.8 : 12, .05, .05); }
+  hand() {                                                    // where a good player puts his finger next: over a toy, then on the button (on the belt: wait in the middle for the toy to come)
+    if (this.st !== 'steer' || this.want || this.over || this.soon > 0) return null; const u = this.under(.45), B = this.btn.position.clone(); if (u && (this.belt !== 2 || u.n === this.wish) && Math.abs(this.x - this.tx) < .06) return B;
+    if (!this.belt) { const b = this.best(); return b && new V3(b.x, 4.3, CLAW.z); } return Math.abs(this.tx - .5) > .5 ? new V3(.5, 4.3, CLAW.z) : null;
+  }
+  help() { if (this.st !== 'steer' || this.want || this.show || this.over) return null; if (this.under(.6) && Math.abs(this.x - this.tx) < .06) return { p: this.btn.position.clone().setY(3.1) }; const t = this.stick(this.toys, t => !t.st && t.t > .5, (a, b) => Math.abs(a.x - .5) - Math.abs(b.x - .5)); return t && { p: new V3(this.at(t), 4.2, CLAW.z + .4) }; }
+  cam() { return camFit(new V3(0, this.wide ? 4.05 : 4.4, 0), 6.9, this.wide ? 9.2 : 11, .05, .05); }
 };
 
 class Scrub extends Stage {                                   // spray, scrub, rinse: used for the car wash and the bath
@@ -2131,7 +2317,7 @@ QUESTS.maze = class extends Stage {                           // find the way th
   key(d) { const c = [[d, 0], [0, d]].map(([p, q]) => [this.cx + p, this.cy + q]).find(([p, q]) => this.open[[this.cx, this.cy, p, q]]); if (c && !this.path.length) this.path = [c]; }
   hand() { if (this.path.length) return null; const d = this.bfs(this.cx, this.cy), q = this.ac.filter(q => !q.got).sort((a, b) => d[a.x + ',' + a.y] - d[b.x + ',' + b.y])[0]; if (!q) return null; const w = this.way(this.cx, this.cy, q.x, q.y), c = w[Math.min(2, w.length - 1)]; return c && new V3(this.X(c[0]), .3, this.Z(c[1])); }
   help() { if (this.path.length || !this.hand()) return null; const d = this.bfs(this.cx, this.cy), q = this.stick(this.ac, q => !q.got, (a, b) => d[a.x + ',' + a.y] - d[b.x + ',' + b.y]), w = this.way(this.cx, this.cy, q.x, q.y); return { path: [[this.cx, this.cy], ...w.slice(0, 5)].map(c => new V3(this.X(c[0]), .3, this.Z(c[1]))), T: 2.2 }; }
-  cam() { return camFit(new V3(0, 0, this.wide ? .3 : .6), this.C * this.K + 1.2, this.R * this.K + (this.wide ? 3 : 7), 1.16); }
+  cam() { return camFit(new V3(0, 0, this.wide ? .3 : .6), this.C * this.K + 1.2, this.R * this.K + (this.wide ? 2.1 : 4), 1.16); }
 };
 
 QUESTS.slide = class extends Stage {                          // on ice you slide until something stops you
@@ -2156,7 +2342,7 @@ QUESTS.slide = class extends Stage {                          // on ice you slid
   move(x, y) { if (this.s0 && hyp(x - this.s0[0], y - this.s0[1]) > 34) { this.swipe(x - this.s0[0], y - this.s0[1]); this.s0 = null; } } up() { if (this.s0) { const s = onScreen(this.p); this.swipe(this.s0[0] - s.x, this.s0[1] - s.y); } this.s0 = null; } key(d) { this.slideTo([d, 0]); }
   hand() { if (this.mv) return null; const prev = {}, seen = this.reach([[this.x, this.y]], prev); let best = null; for (const c in seen) { const q = c.split(',').map(Number); for (const d of DIRS) { const m = this.go(q[0], q[1], d); let [x, y] = q, hit = 0; while (x !== m[0] || y !== m[1]) { x += d[0]; y += d[1]; if (this.fs.some(f => !f.got && f.x === x && f.y === y)) hit = 1; } if (hit && (!best || seen[c] < best.k)) best = { k: seen[c], c: q, d }; } } if (!best) return null; let d = best.d, c = best.c; while (prev[c.join()]) { [c, d] = prev[c.join()]; } return this.p.clone().add(new V3(d[0] * 2.2, .3, -d[1] * 2.2)); }
   help() { const h = this.hand(); return h && { path: [this.p.clone().setY(.3), this.p.clone().lerp(h, 1.5).setY(.3)], T: 1.3 }; }
-  cam() { return camFit(new V3(0, 0, this.wide ? .3 : .5), this.C * this.K + 1.6, this.R * this.K + (this.wide ? 3.4 : 7), 1.08); }
+  cam() { return camFit(new V3(0, 0, this.wide ? .3 : .5), this.C * this.K + 1.6, this.R * this.K + (this.wide ? 3.4 : 4.6), 1.08); }
 };
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
@@ -2351,7 +2537,7 @@ QUESTS.window = class extends Stage {                         // paint each piec
   }
   key(d) { this.c = ((this.c ?? 0) + d + this.C) % this.C; S.pop(); }
   hand() { if (this.wait) return null; const q = this.panes.find(q => !q.on && q.c === this.c) || this.panes.find(q => !q.on); if (!q) return null; return q.c === this.c ? new V3(q.x, this.y0 + q.y, 0) : this.pots[q.c].m.position.clone().setY(1.5); }
-  cam() { return this.wide ? camFit(new V3(0, 4.9, 0), 15, 13.4, .06, .1) : camFit(new V3(0, 5.3, 0), 8.1, 11.4, .06, .1); }
+  cam() { return this.wide ? camFit(new V3(0, 4.45, 0), 15, 12, .06, .1) : camFit(new V3(0, 4.9, 0), 8.1, 12.6, .06, .1); }
 };
 
 /* ---------- on the candy island ---------- */
@@ -2390,7 +2576,7 @@ QUESTS.blocks = class extends Stage {                         // tap a bunch of 
   }
   tick(dt) { this.a.tick(dt); this.h.tick(dt); this.a.look = near(this.a.look, 0, 3, dt); this.moving = false; for (const col of this.cell) for (const q of col) { if (q.Y > q.y + .001) { q.v += 30 * dt; q.Y -= q.v * dt; if (q.Y <= q.y) { if (q.v > 5) q.sq = .8; q.Y = q.y; q.v = 0; } else if (q.Y > q.y + .5) this.moving = true; } q.sq = Math.max(0, q.sq - dt * 3.4); const s = this.s * .62, w = sin(q.sq * PI) * .16; q.m.position.copy(this.pos(q.x, q.Y)); q.m.visible = q.Y < this.R - .35; q.m.scale.set(s * (1 + w), s * (1 - w), s); q.m.rotation.z = sin(this.t * 1.6 + q.x + q.y) * .05; } if (this.b) { this.bk = Math.max(0, this.bk - dt * 2); this.b.scale.setScalar((this.wide ? 1 : .8) * (1 + sin(this.bk * PI) * .3)); this.b.rotation.z = sin(this.t * 2) * .04; } }
   hand() { if (this.moving) return null; const g = this.best(this.pickv ? this.w : undefined); return g.length > 2 ? g[g.length >> 1].m.position : null; }
-  cam() { const h = this.y0 + this.R * this.s; return camFit(new V3(0, h / 2 + (this.wide ? .2 : .7), 0), this.wide ? this.C * this.s + 8 : 8.1, h + (this.wide ? 3.6 : 2), .08, .1); }
+  cam() { const h = this.y0 + this.R * this.s; return camFit(new V3(0, h / 2 + (this.wide ? .1 : .7), 0), this.wide ? this.C * this.s + 8 : 8.1, h + (this.wide ? 2.3 : 2), .08, .1); }
 };
 
 QUESTS.lift = class extends Stage {                           // hold to float up, let go to sink: fly through the lollipops
@@ -2413,35 +2599,56 @@ QUESTS.lift = class extends Stage {                           // hold to float u
   cam() { const c = camFit(new V3(0, 6, 0), this.wide ? 17 : 8.4, 14.6, .05, .1), o = this.px + (this.wide ? 4 : 1.7); c.p.x += o; c.l.x += o; c.hard = 1; return c; }
 };
 
-const NUMS = ['', 'One candy!', 'Two candies!', 'Three candies!', 'Four candies!', 'Five candies!', 'Six candies!', 'Seven candies!', 'Eight candies!', 'Nine candies!', 'Ten candies!', 'Eleven candies!', 'Twelve candies!'];
-const NUMC = ['#ff3f7f', '#2f8cff', '#2fae62', '#8a4ff0', '#ff7a1f'];
+/* the candies by name, the way they look; every line below has its own recording (voice-add.py makes them from these lists) */
+const NUMW = ['', 'one', 'two', 'three', 'four', 'five', 'six'], CANDYNAME = [['pink candy', 'pink candies'], ['green gumdrop', 'green gumdrops'], ['yellow star', 'yellow stars'], ['blue square', 'blue squares'], ['purple swirl', 'purple swirls'], ['orange heart', 'orange hearts']];
+const nOf = (n, c, more = '') => `${NUMW[n]} ${more}${CANDYNAME[c][n > 1 ? 1 : 0]}!`, big1 = t => t[0].toUpperCase() + t.slice(1);
+const putSay = (n, c) => 'Put in ' + nOf(n, c), andSay = (n, c) => 'And ' + nOf(n, c), hasSay = (n, c) => big1(nOf(n, c)), moreSay = (n, c) => big1(nOf(n, c, 'more ')), RING = 'Now ring the bell!', TOOMANY = 'Oops, too many! Tap the bowl to take one out!';
 const numCard = (n, c) => texMat['num' + n + c] ||= new THREE.MeshBasicMaterial({ map: paint('num' + n + c, 256, 256, g => { g.clearRect(0, 0, 256, 256); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 ' + (n > 9 ? 190 : 230) + 'px "Arial Rounded MT Bold", "Baloo 2", Nunito, system-ui, sans-serif'; g.lineJoin = 'round'; g.lineWidth = 26; g.strokeStyle = '#ffffff'; g.strokeText(n, 128, 140); g.fillStyle = c; g.fillText(n, 128, 140); }), transparent: true, fog: false, depthWrite: false });
+const CANDYINK = ['#e02f5e', '#168a55', '#d98200', '#1f6fd8', '#7a30e0', '#e8600a'];        // the number has the colour of its candy
+
 QUESTS.count = class extends Stage {                          // put exactly that many candies in the bowl, then ring the bell
   constructor(id) {
-    super(id, { sky: 1, env: SWEET }); this.icon = 'bowl'; this.n = Math.min(6, 3 + (this.L + 1 >> 2)); this.two = this.L > 3; this.wide = cam.aspect > 1; this.hold = 0; this.in = []; this.last = 0; this.X = this.wide ? 4.6 : 2.75;
+    super(id, { sky: 1, env: SWEET }); this.icon = 'bowl'; this.n = Math.min(6, 3 + (this.L + 1 >> 2)); this.two = this.L > 3; this.wide = cam.aspect > 1; this.hold = 0; this.in = []; this.last = 0; this.X = this.wide ? 4.6 : 2.75; const bw = this.bw = this.two ? 7.8 : 5.6;
     this.room(k => { sweetSet(this, k); k.bx(['#ff9cc7', '#ffd0e6'], this.wide ? 13.5 : 8.6, 1.7, 3.4, 0, .85, 1.6, 0, .3); k.bx(['#ffffff', '#fff6fb'], this.wide ? 14 : 9, .3, 3.8, 0, 1.8, 1.6, 0, .13); for (let i = 0; i < (this.wide ? 15 : 10); i++) k.add('s', '#ffffff', (i - (this.wide ? 7 : 4.5)) * .92, 1.62, 3.42, [.46, .36, .12]); k.at(0, 0, -1.7, 0, 1, k => { for (const s of [-1, 1]) k.add('c', ['#c98247', '#e8ad74'], s * 2.75, 4.6, 0, [.17, 9.2, .17]); }); });
     this.bowl = this.add(model('bigbowl', k => { k.add('t', ['#59b4f2', '#b8e6ff'], 0, .55, 0, [1.7, 1.15, 1.35], [PI, 0, 0]); k.add('o', '#ffffff', 0, 1.1, 0, [1.62, 1.3, .55], [PI / 2, 0, 0]); k.add('c', '#3f94dc', 0, 1, 0, [1.5, .06, 1.16]); for (let i = -2; i < 3; i++) k.add('heart', '#ffffff', i * .5, .55, 1.24 - Math.abs(i) * .12, .15); }), 0, 1.95, 1.2);
     this.jars = [0, 1].slice(0, this.two ? 2 : 1).map(i => ({ x: this.two ? (i ? 1 : -1) * this.X : -this.X })); this.bell = this.add(new THREE.Group(), this.two ? 0 : this.X, 1.95, this.two ? 2.95 : 1.5); this.bell.add(model('dingbell', k => { k.add('c', ['#8a4ff0', '#b48cff'], 0, .1, 0, [.78, .2, .78]); k.add('h', ['#ffb01a', '#ffe98a'], 0, .2, 0, [.66, .6, .66]); k.add('s', '#ff4f7a', 0, .86, 0, .17); }));
-    this.a = pal('gumdrop'); this.add(this.a.g, 0, 1.3, -.9); this.a.g.scale.setScalar(1.15); this.h = this.hero(.8); this.h.g.position.set(this.wide ? 6 : 2.6, 0, 4.3); this.h.g.rotation.y = -.4; if (!this.wide) this.h.g.scale.setScalar(.62); this.sg = this.add(new THREE.Group(), 0, 7.9, -1.5); this.sg.add(model('sign' + (this.two ? 2 : 1), k => { k.bx(['#c98247', '#f0c08a'], this.two ? 6.4 : 5.6, 3, .3, 0, 0, 0, 0, .3); k.bx(['#fffaf0', '#ffffff'], this.two ? 5.9 : 5.1, 2.5, .16, 0, 0, .14, 0, .2); for (let i = 0; i < 8; i++) k.add('s', BRIGHTC[i % 6], (i - 3.5) * .74, 1.52, .05, .2); })); this.round();
+    this.a = pal('gumdrop'); this.add(this.a.g, 0, 1.3, -.9); this.a.g.scale.setScalar(1.15); this.h = this.hero(.8); this.h.g.position.set(this.wide ? 6 : 2.6, 0, 4.3); this.h.g.rotation.y = -.4; if (!this.wide) this.h.g.scale.setScalar(.62); this.sg = this.add(new THREE.Group(), 0, 7.9, -1.5); if (this.wide) this.sg.scale.setScalar(1.2); this.sg.add(model('sign' + (this.two ? 2 : 1), k => { k.bx(['#c98247', '#f0c08a'], bw, 3, .3, 0, 0, 0, 0, .3); k.bx(['#fffaf0', '#ffffff'], bw - .5, 2.5, .16, 0, 0, .14, 0, .2); for (let i = 0; i < 8; i++) k.add('s', BRIGHTC[i % 6], (i - 3.5) * (bw / 7.6), 1.52, .05, .2); if (this.two) k.bx('#e8ad74', .1, 2.3, .1, 0, 0, .2, 0, .04); }));
+    this.arrow = this.add(model('jararrow', k => { k.add('k', ['#ff2f86', '#ff6fb0'], 0, 0, 0, [.46, .8, .46], [PI, 0, 0]); k.add('c', '#ff6fb0', 0, .62, 0, [.2, .6, .2]); }), 0, 5.2, 1.3); this.round();
   }
   round() {
-    const L = this.L, c = shuffle([0, 1, 2, 3, 4, 5]), hi = Math.min(this.two ? 6 : 10, 3 + L); this.in.forEach(q => this.g.remove(q.m)); this.in = []; this.done = 0; let a; do a = 1 + Math.floor(rnd(hi)); while (a === this.last || (L > 1 && a < 2)); this.last = a; this.ask = this.jars.map((j, i) => ({ c: c[i], n: i ? 1 + Math.floor(rnd(Math.min(3, L - 1))) : a })); this.pic && this.sg.remove(this.pic); this.pic = new THREE.Group(); this.sg.add(this.pic);
-    this.ask.forEach((q, i) => { const x0 = this.two ? (i ? 1.45 : -1.45) : 0, m = new THREE.Mesh(PRIM.card ||= new THREE.PlaneGeometry(1, 1), numCard(q.n, NUMC[(q.c + i) % 5])); m.scale.setScalar(this.two ? 1.7 : 2.1); m.position.set(x0 - (this.two ? .6 : 1.3), 0, .3); const cd = candy(q.c); cd.scale.setScalar(this.two ? .62 : .5); if (this.two) { cd.position.set(x0 + .75, 0, .35); this.pic.add(cd); } else for (let j = 0; j < q.n; j++) { const e = candy(q.c), per = q.n > 6 ? 4 : 3, rows = Math.ceil(q.n / per), s = q.n > 6 ? .27 : .34; e.scale.setScalar(s); e.position.set(1.15 + (j % per - (per - 1) / 2) * s * 2.2, ((rows - 1) / 2 - (j / per | 0)) * s * 2.2, .35); this.pic.add(e); } this.pic.add(m); const J = this.jars[i]; J.c = q.c; J.g && this.g.remove(J.g); J.g = this.add(new THREE.Group(), J.x, 1.95, 1.3); J.g.add(model('jar' + q.c, k => { k.add('c', ['#dff6ff', '#ffffff'], 0, .95, 0, [.95, 1.7, .95], 0, { glass: 1 }); k.add('o', '#ff6fb0', 0, 1.84, 0, [.86, .86, .6], [PI / 2, 0, 0]); k.add('c', '#ff6fb0', 0, .06, 0, [1, .14, 1]); for (let j = 0; j < 14; j++) k.at(cos(j * 2.4) * .48, .4 + (j / 14) * 1.15, sin(j * 2.4) * .42, j, .36, k => CANDY[q.c][1](k)); })); });
-    this.pic.scale.setScalar(.01); S.pop();
+    const L = this.L, c = shuffle([0, 1, 2, 3, 4, 5]), hi = Math.min(6, 3 + L); this.in.forEach(q => this.g.remove(q.m)); this.in = []; this.done = 0; let a; do a = 1 + Math.floor(rnd(hi)); while (a === this.last || (L > 1 && a < 2)); this.last = a; this.ask = this.jars.map((j, i) => ({ c: c[i], n: i ? 1 + Math.floor(rnd(Math.min(3, L - 1))) : a })); this.pic && this.sg.remove(this.pic); this.pic = new THREE.Group(); this.sg.add(this.pic);
+    /* one half of the board for each candy, on the same side as its jar: the number, and that many candies. Each one he puts in turns into a green tick, so what is left is what he still needs */
+    this.ask.forEach((q, i) => {
+      const two = this.two, x0 = two ? (i ? 1.86 : -1.86) : 0, m = new THREE.Mesh(PRIM.card ||= new THREE.PlaneGeometry(1, 1), numCard(q.n, CANDYINK[q.c])); m.scale.setScalar(two ? 1.75 : 2.1); m.position.set(x0 - (two ? 1.16 : 1.3), 0, .3); this.pic.add(m); q.dots = []; const s = two ? .33 : .36, per = q.n === 4 ? 2 : Math.min(3, q.n), rows = Math.ceil(q.n / per);
+      for (let j = 0; j < q.n; j++) { const e = candy(q.c), t = model('gotit', k => { k.add('c', ['#1f9f4c', '#2fc065'], 0, 0, 0, [1, .2, 1], [PI / 2, 0, 0]); k.bx('#ffffff', .26, .7, .12, -.34, -.12, .14, [0, 0, .75], .05); k.bx('#ffffff', .26, 1.2, .12, .2, .06, .14, [0, 0, -.65], .05); }), x = x0 + (two ? .64 : 1.15) + (j % per - (per - 1) / 2) * s * 2.15, y = ((rows - 1) / 2 - (j / per | 0)) * s * 2.3; e.position.set(x, y, .35); t.position.set(x, y, .4); t.scale.setScalar(.001); this.pic.add(e, t); q.dots.push({ e, t, s, k: 0 }); }
+      const J = this.jars[i]; J.c = q.c; J.g && this.g.remove(J.g); J.g = this.add(new THREE.Group(), J.x, 1.95, 1.3); J.g.add(model('jar' + q.c, k => { k.add('c', ['#dff6ff', '#ffffff'], 0, .95, 0, [.95, 1.7, .95], 0, { glass: 1 }); k.add('o', '#ff6fb0', 0, 1.84, 0, [.86, .86, .6], [PI / 2, 0, 0]); k.add('c', '#ff6fb0', 0, .06, 0, [1, .14, 1]); for (let j = 0; j < 14; j++) k.at(cos(j * 2.4) * .48, .4 + (j / 14) * 1.15, sin(j * 2.4) * .42, j, .36, k => CANDY[q.c][1](k)); }));
+    });
+    this.pic.scale.setScalar(.01); S.pop(); this.fresh = .35;
   }
+  tell() { say(this.ask.map((q, i) => (i ? andSay : putSay)(q.n, q.c))); }
   count(c) { return this.in.filter(q => q.c === c).length; }
-  put(i) { const J = this.jars[i]; if (this.in.length >= 12) return S.no(); const k = this.in.length, m = this.add(candy(J.c)); m.scale.setScalar(.44); m.position.set(J.x, 4, 1.3); const a = k * 2.4, r = Math.min(1.02, .3 + k * .13); this.in.push({ m, c: J.c, a: m.position.clone(), b: new V3(cos(a) * r, 3.2 + (k > 6 ? .34 : 0) + k % 3 * .05, 1.2 + sin(a) * r * .72), k: 0 }); J.q = 1; S.hop(); const n = this.count(J.c); say(NUMS[Math.min(12, n)]); S.bone(n % 8); }
+  next() { const over = this.ask.some(q => this.count(q.c) > q.n); if (over) return -2; const now = this.ask[this.at]; if (now && this.count(now.c) && this.count(now.c) < now.n) return this.at; return this.ask.findIndex(q => this.count(q.c) < q.n); }   // the candy he is busy with first; -1 all there, -2 one too many
+  what() { const i = this.next(), q = this.ask[i]; if (i === -2) return TOOMANY; if (!q) return RING; const n = this.count(q.c); return n ? moreSay(q.n - n, q.c) : i && this.in.length ? andSay(q.n, q.c) : putSay(q.n, q.c); }
+  remind() { if (this.done || this.over) return; this.in.length ? say(this.what()) : this.tell(); }
+  put(i) { const J = this.jars[i]; if (this.in.length >= 12) return S.no(); this.fresh = 0; this.at = i; const k = this.in.length, m = this.add(candy(J.c)); m.scale.setScalar(.44); m.position.set(J.x, 4, 1.3); const a = k * 2.4, r = Math.min(1.02, .3 + k * .13); this.in.push({ m, c: J.c, a: m.position.clone(), b: new V3(cos(a) * r, 3.2 + (k > 6 ? .34 : 0) + k % 3 * .05, 1.2 + sin(a) * r * .72), k: 0 }); J.q = 1; S.hop(); const n = this.count(J.c), q = this.ask[i]; S.bone(n % 8); if (n > q.n) { S.no(); say(TOOMANY); } else if (n === q.n) { S.ding(); say([hasSay(n, J.c), this.what()]); } else say(hasSay(n, J.c)); }
   ring() {
-    this.bq = 1; S.ding(); if (!this.in.length) return; const ok = this.ask.every(q => this.count(q.c) === q.n); if (ok) { this.done = .001; this.a.mood = 1.8; this.h.mood = 1.4; this.hit(1, new V3(0, 4, 1.5)); S.win(); } else { this.a.look = .9; this.no = .8; S.no(); if (this.got && this.L > 3) this.hit(-1); }
+    this.bq = 1; S.ding(); if (!this.in.length) return this.tell(); const ok = this.ask.every(q => this.count(q.c) === q.n); if (ok) { this.done = .001; this.a.mood = 1.8; this.h.mood = 1.4; this.hit(1, new V3(0, 4, 1.5)); S.win(); } else { this.a.look = .9; this.no = .8; S.no(); say(this.what()); if (this.got && this.L > 3) this.hit(-1); }
   }
-  down(x, y) { if (this.over || this.done) return true; const at = (p, r) => { const s = onScreen(p); return hyp(s.x - x, s.y - y) < Math.max(36, pxPer(p) * r); }; if (at(this.bell.position.clone().setY(2.3), .95)) { this.ring(); return true; } for (const [i, J] of this.jars.entries()) if (at(new V3(J.x, 3, 1.3), 1.35)) { this.put(i); return true; } if (at(new V3(0, 2.8, 1.2), 1.7) && this.in.length) { const over = this.ask.find(q => this.count(q.c) > q.n), i = over ? this.in.findIndex(q => q.c === over.c) : this.in.length - 1, q = this.in.splice(i, 1)[0]; this.g.remove(q.m); S.pop(); burst(q.m.position, 6, CANDY[q.c][0], { v: 2, up: 3 }); const n = this.count(q.c); n && say(NUMS[Math.min(12, n)]); } return true; }
+  down(x, y) {                                                // whichever is nearest to the finger: the bell, a jar or the bowl (they sit close together on a small screen)
+    if (this.over || this.done) return true; const far = (p, r) => { const s = onScreen(p); return hyp(s.x - x, s.y - y) / Math.max(36, pxPer(p) * r); }, L = [[far(this.bell.position.clone().setY(2.3), .95), () => this.ring()], ...this.jars.map((J, i) => [far(new V3(J.x, 3, 1.3), 1.35), () => this.put(i)])]; if (this.in.length) L.push([far(new V3(0, 2.8, 1.2), 1.7), () => this.takeOut()]);
+    const n = L.sort((a, b) => a[0] - b[0])[0]; if (n[0] < 1) n[1](); return true;
+  }
+  takeOut() { const over = this.ask.find(q => this.count(q.c) > q.n), i = over ? this.in.findIndex(q => q.c === over.c) : this.in.length - 1, q = this.in.splice(i, 1)[0]; this.g.remove(q.m); S.pop(); burst(q.m.position, 6, CANDY[q.c][0], { v: 2, up: 3 }); say(this.what()); }
   key(d) { d < 0 ? this.put(0) : this.ring(); }
   tick(dt) {
-    this.a.tick(dt); this.h.tick(dt); this.no = Math.max(0, (this.no || 0) - dt); this.a.look = this.no ? sin(this.no * 22) * .8 : 0; this.pic.scale.setScalar(near(this.pic.scale.x, 1, 8, dt)); this.sg.rotation.z = sin(this.t * 1.2) * .015; const ok = this.ask.every(q => this.count(q.c) === q.n) && this.L < 4; this.bq = Math.max(0, (this.bq || 0) - dt * 3); const s = 1 + sin(this.bq * PI) * -.2 + (ok ? Math.abs(sin(this.t * 6)) * .16 : 0); this.bell.scale.set(1.15, 1.15 * s, 1.15); for (const J of this.jars) { J.q = Math.max(0, (J.q || 0) - dt * 4); J.g.rotation.z = sin(J.q * PI * 2) * .1; }
+    if (this.fresh > 0 && (this.fresh -= dt) <= 0 && !this.over) this.tell();
+    this.a.tick(dt); this.h.tick(dt); this.no = Math.max(0, (this.no || 0) - dt); this.a.look = this.no ? sin(this.no * 22) * .8 : 0; this.pic.scale.setScalar(near(this.pic.scale.x, 1, 8, dt)); this.sg.rotation.z = sin(this.t * 1.2) * .015; const nx = this.next(), ok = nx === -1; this.bq = Math.max(0, (this.bq || 0) - dt * 3); const s = 1 + sin(this.bq * PI) * -.2 + (ok && !this.done ? Math.abs(sin(this.t * 6)) * .16 : 0); this.bell.scale.set(1.15, 1.15 * s, 1.15); for (const [i, J] of this.jars.entries()) { J.q = Math.max(0, (J.q || 0) - dt * 4); J.g.rotation.z = sin(J.q * PI * 2) * .1; J.g.scale.setScalar(near(J.g.scale.x, i === nx ? 1.1 + sin(this.t * 5) * .03 : .94, 8, dt)); }
+    this.ask.forEach((q, i) => { const n = this.count(q.c); q.dots.forEach((d, j) => { d.k = near(d.k, j < n ? 1 : 0, 10, dt); d.e.scale.setScalar(Math.max(.001, d.s * (1 - d.k) * (i === nx && !this.done ? 1 + Math.abs(sin(this.t * 4)) * .1 : 1))); d.t.scale.setScalar(Math.max(.001, d.s * .82 * back(clamp(d.k, 0, 1)))); }); });
+    const A = this.arrow, to = nx === -2 ? [0, 5.1, 1.2] : ok ? [this.bell.position.x, 4, this.bell.position.z] : [this.jars[nx].x, 5.1, 1.3]; A.visible = !this.done && !this.over; A.position.set(near(A.position.x, to[0], 8, dt), near(this.ay || to[1], to[1], 8, dt) + Math.abs(sin(this.t * 4)) * .35, near(A.position.z, to[2], 8, dt)); this.ay = near(this.ay || to[1], to[1], 8, dt);
     for (const q of this.in) { q.k = Math.min(1, q.k + dt * 2.8); q.m.position.lerpVectors(q.a, q.b, ease(q.k)); q.m.position.y += sin(q.k * PI) * 1.6; q.m.rotation.z = (1 - q.k) * 6; if (this.done > .5) { const u = clamp((this.done - .5) * 1.6, 0, 1); q.m.position.lerp(new V3(0, 3.1, -.1), u); q.m.scale.setScalar(.44 * (1 - u) + .001); } } if (this.done) { this.done += dt; if (this.done > .6 && this.done < 1.3 && Math.random() < dt * 9) S.dig(); if (this.done > 1.9 && !this.over) this.round(); }
   }
-  hand() { if (this.done) return null; const i = this.ask.findIndex(q => this.count(q.c) < q.n); if (this.ask.some(q => this.count(q.c) > q.n)) return new V3(0, 2.9, 1.2); return i < 0 ? this.bell.position.clone().setY(2.6) : new V3(this.jars[i].x, 3, 1.3); }
-  cam() { return camFit(new V3(0, 4.7, .6), this.wide ? 15.5 : 8.5, this.wide ? 13 : 11, .16, .1); }
+  hand() { if (this.done) return null; const i = this.next(); return i === -2 ? new V3(0, 2.9, 1.2) : i < 0 ? this.bell.position.clone().setY(2.6) : new V3(this.jars[i].x, 3, 1.3); }
+  cam() { return camFit(new V3(0, 4.9, .6), this.wide ? 15.5 : 8.7, 10.6, .16, .1); }
 };
 
 /* icing lines, drawn from start to end; -1 to 1 */
@@ -2473,7 +2680,7 @@ QUESTS.icing = class extends Stage {                          // pipe the icing 
   }
   hand() { if (this.done || this.on || Math.abs(this.ck.position.x) > .4) return null; const k = this.t * .6 % 1; return this.pts[Math.min(this.pts.length - 1, this.i + Math.floor(k * 34))].clone().add(new V3(0, this.y0, .2)); }
   help() { if (!this.hand()) return null; const out = []; for (let j = this.i; j < Math.min(this.pts.length, this.i + 30); j += 3) out.push(this.pts[j].clone().add(new V3(0, this.y0, .2))); return out.length > 1 ? { path: out, T: 2.4 } : null; }
-  cam() { return camFit(new V3(0, this.wide ? 4.4 : 5, 0), this.wide ? 15 : 8.1, this.wide ? 13 : 10.6, .06, .1); }
+  cam() { return camFit(new V3(0, this.wide ? 4.3 : 5, 0), this.wide ? 15 : 8.1, this.wide ? 11.2 : 10.6, .06, .1); }
 };
 
 /* ---------- on the moon ---------- */
@@ -2667,14 +2874,14 @@ el('muteB').onclick = () => { quiet = !quiet; wake(); el('muteB').innerHTML = sv
 document.addEventListener('visibilitychange', () => { if (document.hidden) { late = []; if (ac) hush(); ac && ac.state === 'running' && ac.suspend().catch(() => {}); } else prev = 0; });
 
 /* camera and the clock */
-function fit() { const r = canvas.getBoundingClientRect(); W = r.width || innerWidth; H = r.height || innerHeight; renderer.setPixelRatio(quality); renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); pmat.uniforms.h.value = H * quality * 1.07; }
+function fit() { const r = canvas.getBoundingClientRect(); W = r.width || innerWidth; H = r.height || innerHeight; renderer.setPixelRatio(quality); renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); pmat.uniforms.h.value = H * quality * 1.07; headroom(); }
 let quality = Math.min(2, window.devicePixelRatio || 1), slow = 0, frames = 0;
 function camera(dt) {
   let c; const tall = cam.aspect < .8; if (cine) { cine.t += dt; c = cine.f(dt); } if (!c && G) c = G.cam();
   if (!c && mode === 'title') { const t = U.t.value * .12, far = tall ? 58 : 44; c = { p: new V3(sin(t) * .3 * far + 3, far * .5, 3 + far * .86), l: new V3(0, tall ? 5 : 3.5, -4) }; }
   if (!c && talking) { const j = JOBS[talking.id], q = talking.at === 'stop' ? stopPos(j.stop) : folk[j.pal].p, d = tall ? 15 : 13; c = { p: new V3(lerp(q.x, dog.p.x, .3), d * .5, q.z + d * .9), l: new V3(lerp(q.x, dog.p.x, .3), tall ? .2 : .6, q.z) }; }
   if (!c) { const d = (tall ? 27 : 22) + (dog.over ? 4 : 0) + (G && G.id === 'sneak' ? 4 : 0); c = { p: new V3(dog.p.x, dog.y * .5 + d * sin(.72), dog.p.z + d * cos(.72)), l: new V3(dog.p.x, dog.y * .5 + 1, dog.p.z - (tall ? 1.6 : 1)) }; }
-  if (camNow || c.hard) { camP.copy(c.p); camL.copy(c.l); camNow = false; } else { const k = 1 - Math.exp(-(talking || cine ? 3.4 : 5.5) * dt); camP.lerp(c.p, k); camL.lerp(c.l, k); } cam.position.copy(camP); cam.lookAt(camL); cam.updateMatrixWorld();
+  headView(camNow || c.hard, dt); if (camNow || c.hard) { camP.copy(c.p); camL.copy(c.l); camNow = false; } else { const k = 1 - Math.exp(-(talking || cine ? 3.4 : 5.5) * dt); camP.lerp(c.p, k); camL.lerp(c.l, k); } cam.position.copy(camP); cam.lookAt(camL); cam.updateMatrixWorld();
   const st = G && G.stage, f = st ? new V3(camL.x * (G.chunks ? 1 : 0), 0, G.chunks || G.rows ? camL.z : 0) : mode === 'title' || cine ? camL : dog.p; sun.target.position.set(f.x, 0, f.z - 3); st ? sun.position.set(f.x + 11, 27, f.z + 27) : sun.position.set(f.x + 17, 42, f.z + 15); lamp.position.set(f.x, 6.4, f.z + 2.6); dome.position.copy(cam.position); if (!st) { sea.position.x = f.x; sea.position.z = f.z - 60; } else if (!G.chunks) { sea.position.x = 0; sea.position.z = camL.z; } U.dog.value.set(dog.p.x, dog.y + 1.1, dog.p.z); if (st) U.dog.value.set(0, -500, 0);
 }
 function step(dt) {
@@ -2689,7 +2896,7 @@ function step(dt) {
   if (G && mode === 'play') {
     G.t += dt; if (G.t - (G.since || 0) > 14) { G.since = G.t; G.ease(1.5); } G.idle = pid !== null && G.idle < .5 ? 0 : G.idle + dt; G.tick(dt); if (!G) return; if (G.goal && !G.over) { const g = G.goal(); if (g && (!G.rd || G.idle > 7)) { marks[0].visible = true; marks[0].position.set(g.x, 3.1 + Math.abs(sin(U.t.value * 3.4)) * .6 + groundY(g.x, g.z), g.z); marks[0].rotation.y = U.t.value * 2; } }
 const w = (save.n[G.id] || G.touched ? 4 : 1.6) + (G.id === 'song' ? 1.5 : 0); hand(!G.rd && !G.over && pid === null && G.idle > w ? G.help() : null, dt);   // the first round only, and never while his finger is down
-    if (!G.over && G.idle > 15) { G.idle = G.rd ? 0 : 5; talk(JOBS[G.id].say); } if (G.over && !G.hold && (G.over += dt) > 1.7) finish();
+    if (!G.over && G.idle > 15) { G.idle = G.rd ? 0 : 5; G.remind ? G.remind() : talk(JOBS[G.id].say); } if (G.over && !G.hold && (G.over += dt) > 1.7) finish();
   }
   camera(dt); bitsTick(dt, G && G.stage ? camL : dog.p); if (booted && mode === 'title') marks[0].visible = false;
 }
